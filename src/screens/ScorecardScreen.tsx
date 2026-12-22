@@ -18,6 +18,7 @@ import {
 import {
   formatToPar,
   RCColors,
+  RCLayout,
   RCRadius,
   RCShadow,
   RCSpacing,
@@ -44,7 +45,10 @@ export function ScorecardScreen({
     holes: CourseHole[],
     nine: 'front' | 'back'
   ) => {
-    const parSum = nine === 'front' ? RACCOON_CREEK_COURSE.parOut : RACCOON_CREEK_COURSE.parIn;
+    const parSum =
+      nine === 'front'
+        ? RACCOON_CREEK_COURSE.parOut
+        : RACCOON_CREEK_COURSE.parIn;
     const yardSum = getNineYardage(primaryTee, nine);
 
     return (
@@ -52,7 +56,8 @@ export function ScorecardScreen({
         <View style={styles.tableCardHeader}>
           <Text style={styles.tableTitle}>{title}</Text>
           <Text style={styles.tableMeta}>
-            Par {parSum} • {yardSum.toLocaleString()} yds ({primaryTee.toUpperCase()})
+            Par {parSum} • {yardSum.toLocaleString()} yds (
+            {primaryTee.toUpperCase()})
           </Text>
         </View>
 
@@ -233,52 +238,55 @@ export function ScorecardScreen({
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={styles.scrollOuter}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topControls}>
-        <View>
-          <Text style={styles.heading}>Raccoon Creek Scorecard</Text>
-          <Text style={styles.sub}>Tap any hole to jump and edit scores</Text>
-        </View>
-        <View style={styles.toggleWrap}>
-          <Pressable
-            onPress={() => setMode('gross')}
-            style={[
-              styles.toggleBtn,
-              mode === 'gross' && styles.toggleBtnActive,
-            ]}
-          >
-            <Text
+      <View style={styles.content}>
+        <View style={styles.topControls}>
+          <View>
+            <Text style={styles.kicker}>RACCOON CREEK GC</Text>
+            <Text style={styles.heading}>The Roosters Scorecard</Text>
+            <Text style={styles.sub}>Tap any hole to jump and edit</Text>
+          </View>
+          <View style={styles.toggleWrap}>
+            <Pressable
+              onPress={() => setMode('gross')}
               style={[
-                styles.toggleText,
-                mode === 'gross' && styles.toggleTextActive,
+                styles.toggleBtn,
+                mode === 'gross' && styles.toggleBtnActive,
               ]}
             >
-              Gross
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setMode('net')}
-            style={[
-              styles.toggleBtn,
-              mode === 'net' && styles.toggleBtnActive,
-            ]}
-          >
-            <Text
+              <Text
+                style={[
+                  styles.toggleText,
+                  mode === 'gross' && styles.toggleTextActive,
+                ]}
+              >
+                Gross
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setMode('net')}
               style={[
-                styles.toggleText,
-                mode === 'net' && styles.toggleTextActive,
+                styles.toggleBtn,
+                mode === 'net' && styles.toggleBtnActive,
               ]}
             >
-              Net
-            </Text>
-          </Pressable>
+              <Text
+                style={[
+                  styles.toggleText,
+                  mode === 'net' && styles.toggleTextActive,
+                ]}
+              >
+                Net
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
 
-      {renderNineTable('Front Nine (1–9)', frontHoles, 'front')}
-      {renderNineTable('Back Nine (10–18)', backHoles, 'back')}
+        {renderNineTable('Front Nine (1–9)', frontHoles, 'front')}
+        {renderNineTable('Back Nine (10–18)', backHoles, 'back')}
+      </View>
     </ScrollView>
   );
 }
@@ -288,9 +296,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: RCColors.parchment,
   },
-  content: {
+  scrollOuter: {
     padding: RCSpacing.lg,
-    paddingBottom: 32,
+    paddingBottom: 36,
+  },
+  content: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
     gap: 16,
   },
   topControls: {
@@ -299,10 +312,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  heading: {
-    fontSize: 18,
+  kicker: {
+    fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 1.1,
+    color: RCColors.roosterRed,
+  },
+  heading: {
+    fontSize: 20,
+    fontWeight: '900',
     color: RCColors.ink,
+    letterSpacing: -0.4,
   },
   sub: {
     fontSize: 12,
@@ -316,7 +336,7 @@ const styles = StyleSheet.create({
   },
   toggleBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: RCRadius.pill,
   },
   toggleBtnActive: {
@@ -328,7 +348,7 @@ const styles = StyleSheet.create({
     color: RCColors.inkMuted,
   },
   toggleTextActive: {
-    color: RCColors.cream,
+    color: RCColors.white,
   },
   tableCard: {
     backgroundColor: RCColors.cream,
@@ -342,20 +362,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    backgroundColor: RCColors.sageTint,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    backgroundColor: RCColors.cream,
     borderBottomWidth: 1,
     borderBottomColor: RCColors.border,
   },
   tableTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: RCColors.pine,
+    color: RCColors.ink,
   },
   tableMeta: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     color: RCColors.inkMuted,
   },
   row: {
@@ -366,61 +386,65 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     backgroundColor: RCColors.pine,
-    paddingVertical: 8,
+    paddingVertical: 9,
+    borderBottomWidth: 0,
   },
   metaRow: {
     backgroundColor: RCColors.parchment,
-    paddingVertical: 5,
+    paddingVertical: 6,
   },
   parRow: {
-    backgroundColor: '#EEF5F0',
-    paddingVertical: 6,
+    backgroundColor: RCColors.sageTint,
+    paddingVertical: 7,
   },
   playerRow: {
     backgroundColor: RCColors.cream,
-    paddingVertical: 7,
+    paddingVertical: 8,
   },
   nameCell: {
-    width: 96,
-    paddingHorizontal: 10,
+    width: 100,
+    paddingHorizontal: 12,
   },
   numCell: {
-    width: 38,
+    width: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
   totalCell: {
-    width: 44,
+    width: 46,
     alignItems: 'center',
     justifyContent: 'center',
     borderLeftWidth: 1,
-    borderLeftColor: RCColors.stone,
+    borderLeftColor: RCColors.border,
   },
   headerNameText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
     color: RCColors.brass,
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   headerNumText: {
     fontSize: 12,
     fontWeight: '800',
-    color: RCColors.cream,
+    color: RCColors.white,
+    fontVariant: ['tabular-nums'],
   },
   metaLabel: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.inkMuted,
   },
   metaNum: {
     fontSize: 11,
     color: RCColors.inkMuted,
     fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   metaNumBold: {
     fontSize: 11,
     color: RCColors.ink,
-    fontWeight: '700',
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   parLabel: {
     fontSize: 11,
@@ -431,20 +455,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     color: RCColors.pine,
+    fontVariant: ['tabular-nums'],
   },
   playerNameWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   dot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
   },
   playerName: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.ink,
     flexShrink: 1,
   },
@@ -452,16 +477,18 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     color: RCColors.inkMuted,
-    marginLeft: 12,
+    marginLeft: 14,
   },
   totalNum: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.ink,
+    fontVariant: ['tabular-nums'],
   },
   grandTotalNum: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '900',
     color: RCColors.pine,
+    fontVariant: ['tabular-nums'],
   },
 });

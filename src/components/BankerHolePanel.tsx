@@ -371,6 +371,7 @@ export function BankerHolePanel({
                 return (
                   <Pressable
                     key={p.id}
+                    testID={`banker-pick-${p.id}`}
                     style={[
                       styles.playerPickChip,
                       isSelected && styles.playerPickChipSelected,
@@ -463,6 +464,7 @@ export function BankerHolePanel({
             </View>
 
             <Pressable
+              testID="banker-press"
               onPress={toggleBankerPress}
               style={[
                 styles.bankerPressBtn,
@@ -582,6 +584,7 @@ export function BankerHolePanel({
                   </View>
 
                   <Pressable
+                    testID={`banker-player-press-${m.challengerId}`}
                     onPress={() => togglePlayerPress(m.challengerId)}
                     style={[
                       styles.playerPressBtn,
@@ -611,9 +614,9 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: RCColors.cream,
     borderRadius: RCRadius.lg,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: RCColors.brass,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: RCColors.border,
     gap: 12,
     ...RCShadow.card,
   },

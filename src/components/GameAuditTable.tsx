@@ -12,8 +12,7 @@ interface GameAuditTableProps {
 
 /**
  * Hole-by-hole money audit matrix for any game (or all games combined).
- * Shows each player's net win/loss on every scored hole plus a Sum check
- * confirming every hole and the overall total balance cleanly to $0.
+ * Verifies every scored hole and the overall total sum cleanly to $0.
  */
 export function GameAuditTable({
   players,
@@ -111,10 +110,7 @@ export function GameAuditTable({
             return (
               <View
                 key={hr.holeNumber}
-                style={[
-                  styles.row,
-                  idx % 2 === 1 && styles.rowAlt,
-                ]}
+                style={[styles.row, idx % 2 === 1 && styles.rowAlt]}
               >
                 <View style={styles.holeCell}>
                   <Text style={styles.holeNum}>H{hr.holeNumber}</Text>
@@ -187,11 +183,11 @@ export function GameAuditTable({
         </View>
       </ScrollView>
 
-      {/* Compact Notes / Action Log */}
+      {/* Action Breakdown Notes */}
       <View style={styles.notesList}>
         {holeResults.map((hr) => (
           <Text key={hr.holeNumber} style={styles.noteLine}>
-            <Text style={styles.noteHole}>H{hr.holeNumber}: </Text>
+            <Text style={styles.noteHole}>H{hr.holeNumber}  </Text>
             {hr.summary}
           </Text>
         ))}
@@ -202,12 +198,12 @@ export function GameAuditTable({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 8,
-    gap: 8,
+    marginTop: 10,
+    gap: 10,
   },
   emptyBox: {
-    marginTop: 6,
-    padding: 10,
+    marginTop: 8,
+    padding: 12,
     backgroundColor: RCColors.parchment,
     borderRadius: RCRadius.sm,
   },
@@ -225,15 +221,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 12,
     fontWeight: '800',
-    color: RCColors.pineDark,
-    letterSpacing: 0.3,
+    color: RCColors.ink,
+    letterSpacing: 0.2,
   },
   verifyPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: RCRadius.pill,
   },
   verifyPillOk: {
@@ -253,7 +249,7 @@ const styles = StyleSheet.create({
     color: RCColors.moneyNegative,
   },
   table: {
-    borderRadius: RCRadius.sm,
+    borderRadius: RCRadius.md,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: RCColors.border,
@@ -264,40 +260,41 @@ const styles = StyleSheet.create({
     backgroundColor: RCColors.cream,
     borderBottomWidth: 1,
     borderBottomColor: RCColors.stone,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   rowAlt: {
     backgroundColor: RCColors.parchment,
   },
   headRow: {
     backgroundColor: RCColors.pine,
-    paddingVertical: 7,
+    paddingVertical: 9,
+    borderBottomWidth: 0,
   },
   totalRow: {
     backgroundColor: RCColors.sageTint,
     borderBottomWidth: 0,
-    paddingVertical: 7,
+    paddingVertical: 9,
   },
   holeCell: {
-    width: 46,
-    paddingHorizontal: 8,
+    width: 48,
+    paddingHorizontal: 10,
   },
   playerCell: {
-    width: 68,
-    paddingHorizontal: 6,
+    width: 72,
+    paddingHorizontal: 8,
     alignItems: 'flex-end',
   },
   sumCell: {
-    width: 54,
-    paddingHorizontal: 8,
+    width: 56,
+    paddingHorizontal: 10,
     alignItems: 'flex-end',
     borderLeftWidth: 1,
-    borderLeftColor: RCColors.stone,
+    borderLeftColor: RCColors.border,
   },
   playerHeadWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   dot: {
     width: 6,
@@ -307,17 +304,19 @@ const styles = StyleSheet.create({
   headText: {
     fontSize: 10,
     fontWeight: '800',
-    color: RCColors.cream,
+    color: RCColors.white,
+    letterSpacing: 0.4,
   },
   holeNum: {
     fontSize: 11,
     fontWeight: '800',
-    color: RCColors.barnwood,
+    color: RCColors.inkMuted,
   },
   valText: {
     fontSize: 12,
     fontWeight: '700',
     color: RCColors.inkSubtle,
+    fontVariant: ['tabular-nums'],
   },
   valPos: {
     color: RCColors.moneyPositive,
@@ -328,6 +327,7 @@ const styles = StyleSheet.create({
   sumText: {
     fontSize: 11,
     fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   sumOk: {
     color: RCColors.pine,
@@ -337,26 +337,28 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '900',
     color: RCColors.pineDark,
   },
   totalVal: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '900',
     color: RCColors.ink,
+    fontVariant: ['tabular-nums'],
   },
   notesList: {
     backgroundColor: RCColors.parchment,
     borderRadius: RCRadius.sm,
-    padding: 8,
-    gap: 3,
+    padding: 10,
+    gap: 4,
   },
   noteLine: {
     fontSize: 11,
     color: RCColors.inkMuted,
+    lineHeight: 16,
   },
   noteHole: {
     fontWeight: '800',
-    color: RCColors.barnwood,
+    color: RCColors.pine,
   },
 });

@@ -13,6 +13,7 @@ import { getRoundHoleOrder } from '../data/raccoonCreekCourse';
 import {
   formatMoney,
   RCColors,
+  RCLayout,
   RCRadius,
   RCShadow,
   RCSpacing,
@@ -30,7 +31,9 @@ export function StandingsScreen({
   evaluation,
   onFinishRound,
 }: StandingsScreenProps) {
-  const [expandedGameIds, setExpandedGameIds] = useState<Record<string, boolean>>({});
+  const [expandedGameIds, setExpandedGameIds] = useState<
+    Record<string, boolean>
+  >({});
   const [showCombinedAudit, setShowCombinedAudit] = useState(false);
 
   const toggleExpand = (gameId: string) =>
@@ -72,20 +75,22 @@ export function StandingsScreen({
         };
       });
   }, [evaluation.gameStandings, round.players, round.startingHole]);
+
   const sortedPlayers = [...round.players].sort(
     (a, b) =>
       (evaluation.totalNetByPlayer[b.id] ?? 0) -
       (evaluation.totalNetByPlayer[a.id] ?? 0)
   );
 
-  const anyPendingRules = evaluation.gameStandings.some(
-    (g) => !g.rulesConfigured
-  );
+  const leaderNet =
+    sortedPlayers.length > 0
+      ? evaluation.totalNetByPlayer[sortedPlayers[0].id] ?? 0
+      : 0;
 
   const confirmFinish = () => {
     Alert.alert(
       'Finish & Save Round?',
-      'This will save your Raccoon Creek round and final ledger to Round History.',
+      'This will save your Roosters round at Raccoon Creek and final ledger to Round History.',
       [
         { text: 'Keep Playing', style: 'cancel' },
         { text: 'Finish Round', style: 'default', onPress: onFinishRound },
@@ -96,253 +101,270 @@ export function StandingsScreen({
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={styles.scrollOuter}
       showsVerticalScrollIndicator={false}
     >
-      {/* Overall Money Ledger */}
-      <View style={styles.ledgerCard}>
-        <View style={styles.ledgerHeader}>
-          <View>
-            <Text style={styles.ledgerKicker}>LIVE ROUND LEDGER</Text>
-            <Text style={styles.ledgerTitle}>Overall Money Board</Text>
+      <View style={styles.content}>
+        {/* Overall Money Board — The Roost */}
+        <View style={styles.ledgerCard}>
+          <View style={styles.ledgerAccentBar} />
+          <View style={styles.ledgerHeader}>
+            <View>
+              <Text style={styles.ledgerKicker}>THE ROOST • LIVE LEDGER</Text>
+              <Text style={styles.ledgerTitle}>Who’s Crowing?</Text>
+            </View>
+            <View style={styles.thruBadge}>
+              <Text style={styles.thruBadgeText}>
+                Thru {evaluation.holesCompletedCount}/18
+              </Text>
+            </View>
           </View>
-          <View style={styles.thruBadge}>
-            <Text style={styles.thruBadgeText}>
-              Thru {evaluation.holesCompletedCount}/18
-            </Text>
-          </View>
-        </View>
 
-        <View style={styles.ledgerRows}>
-          {sortedPlayers.map((player) => {
-            const net = evaluation.totalNetByPlayer[player.id] ?? 0;
-            return (
-              <View key={player.id} style={styles.ledgerRow}>
-                <View style={styles.ledgerPlayerCol}>
+          <View style={styles.ledgerRows}>
+            {sortedPlayers.map((player, idx) => {
+              const net = evaluation.totalNetByPlayer[player.id] ?? 0;
+              const isCockOfTheWalk = idx === 0 && leaderNet > 0;
+              return (
+                <View
+                  key={player.id}
+                  testID={`ledger-row-${player.id}`}
+                  style={[
+                    styles.ledgerRow,
+                    idx > 0 && styles.ledgerRowDivider,
+                  ]}
+                >
+                  <View style={styles.ledgerPlayerCol}>
+                    <View
+                      style={[
+                        styles.playerDot,
+                        { backgroundColor: player.color },
+                      ]}
+                    />
+                    <Text style={styles.ledgerPlayerName}>{player.name}</Text>
+                    {isCockOfTheWalk && (
+                      <View style={styles.leaderTag}>
+                        <Text style={styles.leaderTagText}>
+                          🐓 Cock of the Walk
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                   <View
                     style={[
-                      styles.playerDot,
-                      { backgroundColor: player.color },
-                    ]}
-                  />
-                  <Text style={styles.ledgerPlayerName}>{player.name}</Text>
-                </View>
-                <View
-                  style={[
-                    styles.moneyPill,
-                    net > 0 && styles.moneyPillPos,
-                    net < 0 && styles.moneyPillNeg,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.moneyPillText,
-                      net > 0 && { color: RCColors.moneyPositive },
-                      net < 0 && { color: RCColors.moneyNegative },
+                      styles.moneyPill,
+                      net > 0 && styles.moneyPillPos,
+                      net < 0 && styles.moneyPillNeg,
                     ]}
                   >
-                    {formatMoney(net)}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.moneyPillText,
+                        net > 0 && { color: RCColors.moneyPositive },
+                        net < 0 && { color: RCColors.moneyNegative },
+                      ]}
+                    >
+                      {formatMoney(net)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
 
-        {/* Simplified Settlement Section */}
-        <View style={styles.settleBox}>
-          <Text style={styles.settleTitle}>WHO OWES WHOM (SETTLE UP)</Text>
-          {evaluation.settlements.length === 0 ? (
-            <Text style={styles.settleEmpty}>
-              {anyPendingRules
-                ? 'All even ($0) — payouts will calculate automatically once house rules are configured.'
-                : 'Everyone is square ($0 owed).'}
+          {/* Simplified Settlement Section */}
+          <View style={styles.settleBox}>
+            <Text style={styles.settleTitle}>
+              SETTLE UP AT THE BARN (WHO OWES WHOM)
             </Text>
-          ) : (
-            <View style={styles.transfersList}>
-              {evaluation.settlements.map((t, idx) => (
-                <View key={idx} style={styles.transferRow}>
-                  <Text style={styles.transferText}>
-                    <Text style={styles.transferBold}>{t.fromPlayerName}</Text>{' '}
-                    pays{' '}
-                    <Text style={styles.transferBold}>{t.toPlayerName}</Text>
-                  </Text>
-                  <Text style={styles.transferAmount}>
-                    {formatMoney(t.amount, false)}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-        {/* Combined All-Games Hole-by-Hole Audit */}
-        {combinedHoleResults.length > 0 && (
-          <View style={styles.combinedAuditWrap}>
-            <Pressable
-              style={styles.combinedAuditToggle}
-              onPress={() => setShowCombinedAudit((v) => !v)}
-            >
-              <Ionicons
-                name="receipt-outline"
-                size={15}
-                color={RCColors.brass}
-              />
-              <Text style={styles.combinedAuditToggleText}>
-                {showCombinedAudit
-                  ? 'Hide Combined Hole-by-Hole Audit'
-                  : `All Games Combined Audit (${combinedHoleResults.length} holes)`}
+            {evaluation.settlements.length === 0 ? (
+              <Text style={styles.settleEmpty}>
+                Everyone is square ($0 owed).
               </Text>
-              <Ionicons
-                name={showCombinedAudit ? 'chevron-up' : 'chevron-down'}
-                size={15}
-                color={RCColors.brass}
-              />
-            </Pressable>
-            {showCombinedAudit && (
-              <View style={styles.combinedAuditInner}>
-                <GameAuditTable
-                  players={round.players}
-                  holeResults={combinedHoleResults}
-                  title="All Games Combined Audit"
-                />
+            ) : (
+              <View style={styles.transfersList}>
+                {evaluation.settlements.map((t, idx) => (
+                  <View key={idx} style={styles.transferRow}>
+                    <Text style={styles.transferText}>
+                      <Text style={styles.transferBold}>
+                        {t.fromPlayerName}
+                      </Text>{' '}
+                      pays{' '}
+                      <Text style={styles.transferBold}>{t.toPlayerName}</Text>
+                    </Text>
+                    <Text style={styles.transferAmount}>
+                      {formatMoney(t.amount, false)}
+                    </Text>
+                  </View>
+                ))}
               </View>
             )}
           </View>
-        )}
-      </View>
 
-      {/* Per-Game Live Standings */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Game-by-Game Standings</Text>
-        <Text style={styles.sectionSub}>
-          Live breakdown for every active game in this round
-        </Text>
-      </View>
-
-      {evaluation.gameStandings.map((standing) => (
-        <View key={standing.gameId} style={styles.gameStandingCard}>
-          <View style={styles.gameHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.gameTitle}>{standing.title}</Text>
-              <Text style={styles.gameSub}>{standing.subtitle}</Text>
-            </View>
-            <View
-              style={[
-                styles.rulesChip,
-                standing.rulesConfigured
-                  ? styles.rulesChipActive
-                  : styles.rulesChipPending,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.rulesChipText,
-                  standing.rulesConfigured
-                    ? styles.rulesChipTextActive
-                    : styles.rulesChipTextPending,
-                ]}
+          {/* Combined All-Games Hole-by-Hole Audit */}
+          {combinedHoleResults.length > 0 && (
+            <View style={styles.combinedAuditWrap}>
+              <Pressable
+                style={styles.combinedAuditToggle}
+                onPress={() => setShowCombinedAudit((v) => !v)}
               >
-                {standing.rulesConfigured ? 'LIVE' : 'RULES TBD'}
-              </Text>
+                <Ionicons
+                  name="receipt-outline"
+                  size={15}
+                  color={RCColors.brass}
+                />
+                <Text style={styles.combinedAuditToggleText}>
+                  {showCombinedAudit
+                    ? 'Hide Combined Hole-by-Hole Audit'
+                    : `All Games Combined Audit (${combinedHoleResults.length} holes)`}
+                </Text>
+                <Ionicons
+                  name={showCombinedAudit ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color={RCColors.brass}
+                />
+              </Pressable>
+              {showCombinedAudit && (
+                <View style={styles.combinedAuditInner}>
+                  <GameAuditTable
+                    players={round.players}
+                    holeResults={combinedHoleResults}
+                    title="All Games Combined Audit"
+                  />
+                </View>
+              )}
             </View>
-          </View>
+          )}
+        </View>
 
-          <Text style={styles.gameHeadline}>{standing.statusHeadline}</Text>
+        {/* Per-Game Live Standings */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionKicker}>GAME BREAKDOWN</Text>
+          <Text style={styles.sectionTitle}>Game-by-Game Standings</Text>
+        </View>
 
-          <View style={styles.gameRows}>
-            {standing.rows.map((row) => (
-              <View key={row.playerId} style={styles.gameRow}>
-                <Text style={styles.gameRowName}>{row.playerName}</Text>
-                <Text style={styles.gameRowStatus}>{row.pointsOrStatus}</Text>
-                <Text
+        {evaluation.gameStandings.map((standing) => (
+          <View key={standing.gameId} style={styles.gameStandingCard}>
+            <View style={styles.gameHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.gameTitle}>{standing.title}</Text>
+                <Text style={styles.gameSub}>{standing.subtitle}</Text>
+              </View>
+              <View style={styles.rulesChipActive}>
+                <View style={styles.liveGreenDot} />
+                <Text style={styles.rulesChipTextActive}>LIVE</Text>
+              </View>
+            </View>
+
+            <Text style={styles.gameHeadline}>{standing.statusHeadline}</Text>
+
+            <View style={styles.gameRows}>
+              {standing.rows.map((row, idx) => (
+                <View
+                  key={row.playerId}
                   style={[
-                    styles.gameRowMoney,
-                    row.netMoney > 0 && { color: RCColors.moneyPositive },
-                    row.netMoney < 0 && { color: RCColors.moneyNegative },
+                    styles.gameRow,
+                    idx === standing.rows.length - 1 && {
+                      borderBottomWidth: 0,
+                    },
                   ]}
                 >
-                  {formatMoney(row.netMoney)}
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          {/* Optional Sub-Sections (e.g., Match Play Front/Back/Overall & Presses) */}
-          {standing.subSections && standing.subSections.length > 0 && (
-            <View style={styles.subSectionsWrap}>
-              {standing.subSections.map((sec) => (
-                <View key={sec.id} style={styles.subSectionCard}>
-                  <Text style={styles.subSectionHeading}>{sec.heading}</Text>
-                  {sec.items.map((item, idx) => (
-                    <View key={idx} style={styles.subSectionItemRow}>
-                      <Text style={styles.subSectionItemLabel}>
-                        {item.label}
-                      </Text>
-                      <Text style={styles.subSectionItemStatus}>
-                        {item.status}
-                      </Text>
-                      {item.detail ? (
-                        <Text style={styles.subSectionItemDetail}>
-                          {item.detail}
-                        </Text>
-                      ) : null}
-                    </View>
-                  ))}
+                  <Text style={styles.gameRowName}>{row.playerName}</Text>
+                  <Text style={styles.gameRowStatus}>{row.pointsOrStatus}</Text>
+                  <Text
+                    style={[
+                      styles.gameRowMoney,
+                      row.netMoney > 0 && { color: RCColors.moneyPositive },
+                      row.netMoney < 0 && { color: RCColors.moneyNegative },
+                    ]}
+                  >
+                    {formatMoney(row.netMoney)}
+                  </Text>
                 </View>
               ))}
             </View>
-          )}
 
-          <View style={styles.holeLogSection}>
-            <Pressable
-              style={styles.holeLogToggle}
-              onPress={() => toggleExpand(standing.gameId)}
-            >
-              <Ionicons
-                name="calculator-outline"
-                size={15}
-                color={RCColors.pine}
-              />
-              <Text style={styles.holeLogToggleText}>
-                {expandedGameIds[standing.gameId]
-                  ? 'Hide Hole-by-Hole Audit ($)'
-                  : `Hole-by-Hole Audit (${standing.holeResults.length} holes)`}
-              </Text>
-              <Ionicons
-                name={
-                  expandedGameIds[standing.gameId]
-                    ? 'chevron-up'
-                    : 'chevron-down'
-                }
-                size={15}
-                color={RCColors.pine}
-              />
-            </Pressable>
-
-            {expandedGameIds[standing.gameId] && (
-              <GameAuditTable
-                players={round.players.filter((p) =>
-                  standing.rows.some((r) => r.playerId === p.id)
-                )}
-                holeResults={standing.holeResults}
-                title={`${standing.title} Audit`}
-              />
+            {/* Optional Sub-Sections (Match Play legs / Vegas summary) */}
+            {standing.subSections && standing.subSections.length > 0 && (
+              <View style={styles.subSectionsWrap}>
+                {standing.subSections.map((sec) => (
+                  <View key={sec.id} style={styles.subSectionCard}>
+                    <Text style={styles.subSectionHeading}>{sec.heading}</Text>
+                    {sec.items.map((item, idx) => (
+                      <View key={idx} style={styles.subSectionItemRow}>
+                        <Text style={styles.subSectionItemLabel}>
+                          {item.label}
+                        </Text>
+                        <Text style={styles.subSectionItemStatus}>
+                          {item.status}
+                        </Text>
+                        {item.detail ? (
+                          <Text style={styles.subSectionItemDetail}>
+                            {item.detail}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>
             )}
-          </View>
-        </View>
-      ))}
 
-      {/* Finish Round CTA */}
-      <Pressable
-        style={({ pressed }) => [
-          styles.finishBtn,
-          pressed && { opacity: 0.85 },
-        ]}
-        onPress={confirmFinish}
-      >
-        <Ionicons name="checkmark-circle-outline" size={20} color={RCColors.cream} />
-        <Text style={styles.finishBtnText}>Finish & Save Round</Text>
-      </Pressable>
+            <View style={styles.holeLogSection}>
+              <Pressable
+                style={styles.holeLogToggle}
+                onPress={() => toggleExpand(standing.gameId)}
+              >
+                <Ionicons
+                  name="calculator-outline"
+                  size={15}
+                  color={RCColors.pine}
+                />
+                <Text style={styles.holeLogToggleText}>
+                  {expandedGameIds[standing.gameId]
+                    ? 'Hide Hole-by-Hole Audit ($)'
+                    : `Hole-by-Hole Audit (${standing.holeResults.length} holes)`}
+                </Text>
+                <Ionicons
+                  name={
+                    expandedGameIds[standing.gameId]
+                      ? 'chevron-up'
+                      : 'chevron-down'
+                  }
+                  size={15}
+                  color={RCColors.pine}
+                />
+              </Pressable>
+
+              {expandedGameIds[standing.gameId] && (
+                <GameAuditTable
+                  players={round.players.filter((p) =>
+                    standing.rows.some((r) => r.playerId === p.id)
+                  )}
+                  holeResults={standing.holeResults}
+                  title={`${standing.title} Audit`}
+                />
+              )}
+            </View>
+          </View>
+        ))}
+
+        {/* Finish Round CTA */}
+        <Pressable
+          testID="finish-round"
+          style={({ pressed }) => [
+            styles.finishBtn,
+            pressed && { opacity: 0.85 },
+          ]}
+          onPress={confirmFinish}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={20}
+            color={RCColors.white}
+          />
+          <Text style={styles.finishBtnText}>Finish & Save Round</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -352,17 +374,31 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: RCColors.parchment,
   },
-  content: {
+  scrollOuter: {
     padding: RCSpacing.lg,
-    paddingBottom: 36,
-    gap: 14,
+    paddingBottom: 40,
+  },
+  content: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
+    gap: 16,
   },
   ledgerCard: {
     backgroundColor: RCColors.pine,
     borderRadius: RCRadius.xl,
-    padding: 18,
+    padding: 20,
     gap: 14,
+    overflow: 'hidden',
     ...RCShadow.raised,
+  },
+  ledgerAccentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: RCColors.roosterRed,
   },
   ledgerHeader: {
     flexDirection: 'row',
@@ -372,43 +408,50 @@ const styles = StyleSheet.create({
   ledgerKicker: {
     fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 1,
+    letterSpacing: 1.2,
     color: RCColors.brass,
   },
   ledgerTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: RCColors.cream,
+    fontSize: 24,
+    fontWeight: '900',
+    color: RCColors.white,
+    letterSpacing: -0.5,
     marginTop: 2,
   },
   thruBadge: {
-    backgroundColor: RCColors.pineDark,
-    paddingHorizontal: 10,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: RCRadius.pill,
-    borderWidth: 1,
-    borderColor: 'rgba(197,155,39,0.4)',
   },
   thruBadgeText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.brass,
+    fontVariant: ['tabular-nums'],
   },
   ledgerRows: {
     backgroundColor: RCColors.cream,
-    borderRadius: RCRadius.md,
-    padding: 12,
-    gap: 10,
+    borderRadius: RCRadius.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
   },
   ledgerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingVertical: 10,
+  },
+  ledgerRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: RCColors.stone,
   },
   ledgerPlayerCol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+    flexWrap: 'wrap',
   },
   playerDot: {
     width: 10,
@@ -417,14 +460,25 @@ const styles = StyleSheet.create({
   },
   ledgerPlayerName: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.ink,
+  },
+  leaderTag: {
+    backgroundColor: RCColors.brassLight,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RCRadius.pill,
+  },
+  leaderTagText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: RCColors.eagle,
   },
   moneyPill: {
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: RCRadius.pill,
-    backgroundColor: RCColors.parchment,
+    backgroundColor: RCColors.stone,
   },
   moneyPillPos: {
     backgroundColor: RCColors.moneyPositiveBg,
@@ -433,29 +487,30 @@ const styles = StyleSheet.create({
     backgroundColor: RCColors.moneyNegativeBg,
   },
   moneyPillText: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '900',
     color: RCColors.inkMuted,
+    fontVariant: ['tabular-nums'],
   },
   settleBox: {
     backgroundColor: RCColors.pineDark,
     borderRadius: RCRadius.md,
-    padding: 12,
+    padding: 14,
     gap: 8,
   },
   settleTitle: {
     fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 0.9,
     color: RCColors.brass,
   },
   settleEmpty: {
     fontSize: 13,
-    color: '#D5E5DC',
+    color: '#C7DDD3',
     lineHeight: 18,
   },
   transfersList: {
-    gap: 6,
+    gap: 7,
   },
   transferRow: {
     flexDirection: 'row',
@@ -464,15 +519,16 @@ const styles = StyleSheet.create({
   },
   transferText: {
     fontSize: 13,
-    color: RCColors.cream,
+    color: RCColors.white,
   },
   transferBold: {
     fontWeight: '800',
   },
   transferAmount: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '900',
     color: RCColors.brass,
+    fontVariant: ['tabular-nums'],
   },
   combinedAuditWrap: {
     gap: 8,
@@ -482,41 +538,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: RCColors.pineDark,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: RCRadius.md,
-    paddingVertical: 9,
-    borderWidth: 1,
-    borderColor: 'rgba(197,155,39,0.35)',
+    paddingVertical: 10,
   },
   combinedAuditToggleText: {
     fontSize: 12,
     fontWeight: '700',
-    color: RCColors.cream,
+    color: RCColors.white,
   },
   combinedAuditInner: {
     backgroundColor: RCColors.cream,
     borderRadius: RCRadius.md,
-    padding: 10,
+    padding: 12,
   },
   sectionHeader: {
     marginTop: 4,
   },
-  sectionTitle: {
-    fontSize: 17,
+  sectionKicker: {
+    fontSize: 10,
     fontWeight: '800',
-    color: RCColors.ink,
+    letterSpacing: 1.2,
+    color: RCColors.roosterRed,
+    marginBottom: 2,
   },
-  sectionSub: {
-    fontSize: 12,
-    color: RCColors.inkMuted,
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: '900',
+    color: RCColors.ink,
+    letterSpacing: -0.3,
   },
   gameStandingCard: {
     backgroundColor: RCColors.cream,
     borderRadius: RCRadius.lg,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     borderColor: RCColors.border,
-    gap: 10,
+    gap: 12,
     ...RCShadow.card,
   },
   gameHeader: {
@@ -525,54 +583,53 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   gameTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
     color: RCColors.ink,
   },
   gameSub: {
     fontSize: 12,
     color: RCColors.inkMuted,
-    marginTop: 1,
+    marginTop: 2,
   },
-  rulesChip: {
+  rulesChipActive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: RCRadius.pill,
-  },
-  rulesChipActive: {
     backgroundColor: RCColors.moneyPositiveBg,
   },
-  rulesChipPending: {
-    backgroundColor: RCColors.brassLight,
+  liveGreenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: RCColors.moneyPositive,
   },
-  rulesChipText: {
+  rulesChipTextActive: {
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
-  },
-  rulesChipTextActive: {
     color: RCColors.moneyPositive,
-  },
-  rulesChipTextPending: {
-    color: RCColors.barnwood,
   },
   gameHeadline: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
     color: RCColors.pine,
     backgroundColor: RCColors.sageTint,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: RCRadius.sm,
   },
   gameRows: {
-    gap: 6,
+    gap: 2,
   },
   gameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 4,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: RCColors.stone,
   },
@@ -590,20 +647,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   gameRowMoney: {
-    width: 68,
+    width: 72,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '900',
     color: RCColors.inkMuted,
     textAlign: 'right',
+    fontVariant: ['tabular-nums'],
   },
   subSectionsWrap: {
     gap: 8,
   },
   subSectionCard: {
     backgroundColor: RCColors.parchment,
-    borderRadius: RCRadius.sm,
-    padding: 10,
-    gap: 5,
+    borderRadius: RCRadius.md,
+    padding: 12,
+    gap: 6,
   },
   subSectionHeading: {
     fontSize: 12,
@@ -616,9 +674,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-    paddingTop: 4,
+    paddingTop: 5,
     borderTopWidth: 1,
-    borderTopColor: RCColors.stone,
+    borderTopColor: RCColors.border,
   },
   subSectionItemLabel: {
     flex: 1.2,
@@ -634,10 +692,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subSectionItemDetail: {
-    minWidth: 66,
+    minWidth: 72,
     fontSize: 11,
     fontWeight: '800',
-    color: RCColors.barnwood,
+    color: RCColors.roosterRed,
     textAlign: 'right',
   },
   holeLogSection: {
@@ -647,50 +705,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 6,
+    gap: 6,
+    paddingVertical: 9,
     backgroundColor: RCColors.parchment,
-    borderRadius: RCRadius.sm,
+    borderRadius: RCRadius.md,
+    borderWidth: 1,
+    borderColor: RCColors.border,
   },
   holeLogToggleText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: RCColors.pine,
-  },
-  holeLogList: {
-    marginTop: 8,
-    gap: 5,
-  },
-  holeLogRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 3,
-  },
-  holeLogNum: {
-    width: 30,
-    fontSize: 11,
     fontWeight: '800',
-    color: RCColors.barnwood,
-  },
-  holeLogSummary: {
-    flex: 1,
-    fontSize: 12,
-    color: RCColors.ink,
-    fontWeight: '600',
+    color: RCColors.pine,
   },
   finishBtn: {
     marginTop: 6,
-    backgroundColor: RCColors.barnwood,
+    backgroundColor: RCColors.roosterRed,
     borderRadius: RCRadius.md,
-    paddingVertical: 14,
+    paddingVertical: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    ...RCShadow.card,
   },
   finishBtnText: {
-    color: RCColors.cream,
+    color: RCColors.white,
     fontSize: 15,
     fontWeight: '800',
   },

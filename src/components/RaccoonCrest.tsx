@@ -1,26 +1,25 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RCColors, RCRadius } from '../theme/raccoonCreek';
+import { RCColors, RCRadius, RCShadow } from '../theme/raccoonCreek';
 
 interface RaccoonCrestProps {
   compact?: boolean;
 }
 
 /**
- * Custom crest emblem inspired by Raccoon Creek Golf Course & The Historic Barn
- * in Littleton, Colorado.
+ * "The Roosters" club crest & header banner for Raccoon Creek Golf Course (Littleton, CO).
  */
 export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
   if (compact) {
     return (
       <View style={styles.compactContainer}>
         <View style={styles.compactBadge}>
-          <Ionicons name="golf" size={16} color={RCColors.brass} />
+          <Text style={styles.compactEmoji}>🐓</Text>
         </View>
         <View>
-          <Text style={styles.compactTitle}>RACCOON CREEK</Text>
-          <Text style={styles.compactSub}>Littleton, CO</Text>
+          <Text style={styles.compactTitle}>THE ROOSTERS</Text>
+          <Text style={styles.compactSub}>Raccoon Creek GC</Text>
         </View>
       </View>
     );
@@ -28,16 +27,25 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
 
   return (
     <View style={styles.heroBanner}>
+      <View style={styles.heroAccentBar} />
       <View style={styles.heroTopRow}>
-        <View style={styles.emblemCircle}>
-          <Ionicons name="golf" size={28} color={RCColors.brass} />
+        <View style={styles.emblemOuter}>
+          <View style={styles.emblemCircle}>
+            <Text style={styles.heroEmoji}>🐓</Text>
+          </View>
         </View>
         <View style={styles.heroTextCol}>
-          <Text style={styles.kicker}>LITTLETON, COLORADO • EST. GRANT RANCH</Text>
-          <Text style={styles.title}>Raccoon Creek</Text>
-          <Text style={styles.subtitle}>Golf Course Games & Live Ledger</Text>
+          <View style={styles.kickerRow}>
+            <View style={styles.kickerDot} />
+            <Text style={styles.kicker}>DAWN PATROL • RISE & GRIND</Text>
+          </View>
+          <Text style={styles.title}>The Roosters</Text>
+          <Text style={styles.subtitle}>
+            Raccoon Creek GC • Littleton, CO
+          </Text>
         </View>
       </View>
+
       <View style={styles.heroFooterStrip}>
         <View style={styles.coursePill}>
           <Ionicons name="flag-outline" size={13} color={RCColors.brass} />
@@ -49,7 +57,7 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
         </View>
         <View style={styles.coursePill}>
           <Ionicons name="cash-outline" size={13} color={RCColors.brass} />
-          <Text style={styles.coursePillText}>Live Payouts</Text>
+          <Text style={styles.coursePillText}>6 House Games</Text>
         </View>
       </View>
     </View>
@@ -60,92 +68,127 @@ const styles = StyleSheet.create({
   heroBanner: {
     backgroundColor: RCColors.pine,
     borderRadius: RCRadius.xl,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: RCColors.pineDark,
+    padding: 22,
+    overflow: 'hidden',
+    ...RCShadow.raised,
+  },
+  heroAccentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: RCColors.roosterRed,
   },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
-  emblemCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: RCColors.pineDark,
-    borderWidth: 2,
-    borderColor: RCColors.brass,
+  emblemOuter: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    backgroundColor: 'rgba(217, 45, 58, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(217, 45, 58, 0.55)',
+  },
+  emblemCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 15,
+    backgroundColor: RCColors.pineDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroEmoji: {
+    fontSize: 28,
   },
   heroTextCol: {
     flex: 1,
   },
+  kickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 3,
+  },
+  kickerDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: RCColors.roosterRed,
+  },
   kicker: {
     fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
+    fontWeight: '800',
+    letterSpacing: 1.3,
     color: RCColors.brass,
-    marginBottom: 2,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: RCColors.cream,
-    letterSpacing: -0.3,
+    fontSize: 30,
+    fontWeight: '900',
+    color: RCColors.white,
+    letterSpacing: -0.7,
   },
   subtitle: {
     fontSize: 13,
-    color: '#CFE0D7',
+    fontWeight: '600',
+    color: '#BBD2C7',
     marginTop: 2,
   },
   heroFooterStrip: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 16,
-    paddingTop: 12,
+    marginTop: 18,
+    paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
   coursePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(22, 54, 40, 0.75)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: RCRadius.pill,
   },
   coursePillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: RCColors.cream,
+    color: '#EEF5F1',
   },
   compactContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
   },
   compactBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     backgroundColor: RCColors.pineDark,
     borderWidth: 1.5,
-    borderColor: RCColors.brass,
+    borderColor: RCColors.roosterRed,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compactEmoji: {
+    fontSize: 16,
+  },
   compactTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: RCColors.cream,
-    letterSpacing: 0.7,
+    fontWeight: '900',
+    color: RCColors.white,
+    letterSpacing: 0.8,
   },
   compactSub: {
     fontSize: 10,
-    color: '#C9DDD2',
+    fontWeight: '600',
+    color: '#B5CFC3',
   },
 });

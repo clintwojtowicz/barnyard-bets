@@ -139,10 +139,10 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: RCColors.cream,
     borderRadius: RCRadius.lg,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: '#6B3A5E',
-    gap: 10,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: RCColors.border,
+    gap: 12,
     ...RCShadow.card,
   },
   headerRow: {

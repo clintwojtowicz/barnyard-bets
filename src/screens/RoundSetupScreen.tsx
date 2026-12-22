@@ -31,6 +31,7 @@ import {
 import { getVegasSettings, VegasPayoutMode } from '../engine/games/vegas';
 import {
   RCColors,
+  RCLayout,
   RCRadius,
   RCShadow,
   RCSpacing,
@@ -389,21 +390,24 @@ export function RoundSetupScreen({
   return (
     <View style={styles.container}>
       {/* Top Bar */}
-      <View style={styles.topBar}>
-        <Pressable onPress={onCancel} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={RCColors.cream} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.topTitle}>New Round Setup</Text>
-          <Text style={styles.topSub}>Raccoon Creek Golf Course • Par 72</Text>
+      <View style={styles.topBarOuter}>
+        <View style={styles.topBar}>
+          <Pressable onPress={onCancel} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={20} color={RCColors.white} />
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.topTitle}>🐓 New Roosters Round</Text>
+            <Text style={styles.topSub}>Raccoon Creek GC • Par 72</Text>
+          </View>
         </View>
       </View>
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.scrollOuter}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.scrollContent}>
         {/* Starting Hole Selector (1, 10, or Shotgun) */}
         <View style={styles.startHoleCard}>
           <View style={styles.startHoleHeader}>
@@ -429,6 +433,7 @@ export function RoundSetupScreen({
 
           <View style={styles.startHoleQuickRow}>
             <Pressable
+              testID="start-hole-1"
               onPress={() => {
                 setStartingHole(1);
                 setShowAllStartHoles(false);
@@ -454,6 +459,7 @@ export function RoundSetupScreen({
             </Pressable>
 
             <Pressable
+              testID="start-hole-10"
               onPress={() => {
                 setStartingHole(10);
                 setShowAllStartHoles(false);
@@ -516,8 +522,12 @@ export function RoundSetupScreen({
             </Text>
           </View>
           {players.length < 5 && (
-            <Pressable style={styles.addPlayerBtn} onPress={addPlayer}>
-              <Ionicons name="person-add-outline" size={16} color={RCColors.cream} />
+            <Pressable
+              testID="add-player"
+              style={styles.addPlayerBtn}
+              onPress={addPlayer}
+            >
+              <Ionicons name="person-add-outline" size={16} color={RCColors.white} />
               <Text style={styles.addPlayerText}>Add Player</Text>
             </Pressable>
           )}
@@ -537,6 +547,7 @@ export function RoundSetupScreen({
                 </View>
 
                 <TextInput
+                  testID={`player-name-input-${index}`}
                   style={styles.nameInput}
                   value={player.name}
                   onChangeText={(text) =>
@@ -549,6 +560,7 @@ export function RoundSetupScreen({
                 <View style={styles.hcpBox}>
                   <Text style={styles.hcpLabel}>HCP</Text>
                   <TextInput
+                    testID={`player-hcp-input-${index}`}
                     style={styles.hcpInput}
                     value={String(player.handicap)}
                     keyboardType="number-pad"
@@ -666,6 +678,7 @@ export function RoundSetupScreen({
                     </Text>
                   </View>
                   <Switch
+                    testID={`game-toggle-${meta.type}`}
                     value={config.enabled}
                     disabled={!eligible}
                     onValueChange={() => toggleGame(meta.type)}
@@ -1474,22 +1487,26 @@ export function RoundSetupScreen({
             );
           })}
         </View>
+        </View>
       </ScrollView>
 
       {/* Bottom Launch Bar */}
-      <View style={styles.footerBar}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.launchBtn,
-            pressed && { opacity: 0.85 },
-          ]}
-          onPress={handleLaunchRound}
-        >
-          <Ionicons name="golf-outline" size={20} color={RCColors.brass} />
-          <Text style={styles.launchBtnText}>
-            Tee Off on Hole {startingHole}
-          </Text>
-        </Pressable>
+      <View style={styles.footerBarOuter}>
+        <View style={styles.footerBar}>
+          <Pressable
+            testID="tee-off"
+            style={({ pressed }) => [
+              styles.launchBtn,
+              pressed && { opacity: 0.85 },
+            ]}
+            onPress={handleLaunchRound}
+          >
+            <Ionicons name="golf" size={20} color={RCColors.brass} />
+            <Text style={styles.launchBtnText}>
+              Tee Off on Hole {startingHole}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -1500,8 +1517,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: RCColors.parchment,
   },
-  topBar: {
+  topBarOuter: {
     backgroundColor: RCColors.pine,
+    borderBottomWidth: 2,
+    borderBottomColor: RCColors.roosterRed,
+  },
+  topBar: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
     paddingHorizontal: RCSpacing.lg,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -1509,29 +1533,36 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: RCColors.pineDark,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   topTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: RCColors.cream,
+    fontWeight: '900',
+    color: RCColors.white,
+    letterSpacing: -0.2,
   },
   topSub: {
     fontSize: 12,
-    color: '#CFE0D7',
+    color: '#BBD2C7',
+    fontWeight: '600',
   },
   scroll: {
     flex: 1,
   },
-  scrollContent: {
+  scrollOuter: {
     padding: RCSpacing.lg,
     paddingBottom: 32,
-    gap: 14,
+  },
+  scrollContent: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
+    gap: 16,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -2046,11 +2077,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
   },
-  footerBar: {
-    padding: RCSpacing.lg,
+  footerBarOuter: {
     backgroundColor: RCColors.cream,
     borderTopWidth: 1,
     borderTopColor: RCColors.border,
+    padding: RCSpacing.lg,
+  },
+  footerBar: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
   },
   launchBtn: {
     backgroundColor: RCColors.pine,
@@ -2063,7 +2099,7 @@ const styles = StyleSheet.create({
     ...RCShadow.raised,
   },
   launchBtnText: {
-    color: RCColors.cream,
+    color: RCColors.white,
     fontSize: 16,
     fontWeight: '800',
   },

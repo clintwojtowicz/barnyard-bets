@@ -1,54 +1,59 @@
 /**
- * Raccoon Creek Golf Course (Littleton, CO) Design Theme
- * Inspired by the historic Grant Family Ranch, The Barn at Raccoon Creek,
- * Colorado pine fairways, weathered barnwood, and sunlit parchment scorecards.
+ * "The Roosters" at Raccoon Creek Golf Course (Littleton, CO) Design System
+ * Clean modern surfaces, deep clubhouse emerald, Rooster Comb crimson accent,
+ * and trophy gold highlights engineered for sunny outdoor legibility.
  */
 
 export const RCColors = {
-  // Primary Raccoon Creek Greens
-  pineDark: '#163628',
-  pine: '#1B4332',
-  fairway: '#2D6A4F',
-  fairwayLight: '#40916C',
-  sageTint: '#E9F2EC',
+  // Clubhouse Emerald Greens
+  pineDark: '#09261C',
+  pine: '#0E3B2C',
+  fairway: '#175B43',
+  fairwayLight: '#1F7A5A',
+  sageTint: '#ECF5F1',
 
-  // Historic Barn & Ranch Warm Neutrals
-  parchment: '#F7F4EC',
-  cream: '#FFFDF8',
-  stone: '#EAE3D2',
-  border: '#DDD4C0',
-  barnwood: '#7C4A2D',
-  barnwoodLight: '#A46A46',
+  // Rooster Comb Crimson Accent
+  roosterRed: '#D92D3A',
+  roosterRedDark: '#B4202C',
+  roosterRedTint: '#FDECEE',
 
-  // Creek & Brass Accents
-  creek: '#2F5D6B',
-  creekLight: '#E5EFF2',
-  brass: '#C59B27',
-  brassLight: '#FBF4DC',
+  // Clean Modern Neutrals
+  parchment: '#F5F7F5', // crisp modern off-white canvas
+  cream: '#FFFFFF', // pure white elevated card surface
+  stone: '#EEF1EE', // subtle pill/divider fill
+  border: '#E2E7E4', // whisper-thin hairline border
+  barnwood: '#C2412D', // warm terracotta-crimson secondary accent
+  barnwoodLight: '#DF644F',
+
+  // Creek Slate & Trophy Gold
+  creek: '#1F5C73',
+  creekLight: '#E9F3F7',
+  brass: '#E2A81E',
+  brassLight: '#FEF7E0',
 
   // Typography
-  ink: '#1E2421',
-  inkMuted: '#5B645F',
-  inkSubtle: '#858E88',
+  ink: '#101915',
+  inkMuted: '#54625B',
+  inkSubtle: '#87948E',
   white: '#FFFFFF',
 
   // Golf Scoring & Money Semantics
-  eagle: '#B8860B',
-  birdie: '#C62828',
-  birdieBg: '#FDECEC',
-  par: '#1B4332',
-  bogey: '#264653',
-  bogeyBg: '#EBF1F4',
-  doubleBogey: '#4A5568',
+  eagle: '#B7791F',
+  birdie: '#D92D3A',
+  birdieBg: '#FDECEE',
+  par: '#0E3B2C',
+  bogey: '#1E4E68',
+  bogeyBg: '#EBF3F7',
+  doubleBogey: '#475569',
 
-  moneyPositive: '#1E7A46',
-  moneyPositiveBg: '#E6F5EC',
-  moneyNegative: '#B91C1C',
-  moneyNegativeBg: '#FEECEC',
-  moneyEven: '#5B645F',
+  moneyPositive: '#137A48',
+  moneyPositiveBg: '#E6F6EE',
+  moneyNegative: '#CC2936',
+  moneyNegativeBg: '#FDECEE',
+  moneyEven: '#54625B',
 
-  // Player Avatar Palette (distinct for up to 5 players)
-  playerPalette: ['#1B4332', '#7C4A2D', '#2F5D6B', '#B07D1A', '#6B3A5E'],
+  // Player Avatar Palette (high-contrast distinct hues for up to 5 players)
+  playerPalette: ['#0E3B2C', '#D92D3A', '#1F5C73', '#C98A12', '#6C3C78'],
 } as const;
 
 export const RCSpacing = {
@@ -61,28 +66,32 @@ export const RCSpacing = {
 } as const;
 
 export const RCRadius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 22,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 24,
   pill: 999,
 } as const;
 
 export const RCShadow = {
   card: {
-    shadowColor: '#163628',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    shadowColor: '#09261C',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
     elevation: 2,
   },
   raised: {
-    shadowColor: '#163628',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#09261C',
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowRadius: 18,
+    elevation: 5,
   },
+} as const;
+
+export const RCLayout = {
+  maxContentWidth: 680,
 } as const;
 
 export function formatMoney(amount: number, showPlus = true): string {

@@ -24,7 +24,7 @@ import {
   saveActiveRound,
   savePlayersRoster,
 } from './src/storage/roundStorage';
-import { RCColors, RCSpacing } from './src/theme/raccoonCreek';
+import { RCColors, RCLayout, RCRadius, RCSpacing } from './src/theme/raccoonCreek';
 import { Player, RoundState } from './src/types/golf';
 
 type AppView = 'home' | 'setup' | 'round';
@@ -162,8 +162,9 @@ function RaccoonCreekApp() {
   if (!hydrated) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
+        <Text style={styles.loadingEmoji}>🐓</Text>
         <ActivityIndicator size="large" color={RCColors.brass} />
-        <Text style={styles.loadingText}>Loading Raccoon Creek...</Text>
+        <Text style={styles.loadingText}>Waking up The Roosters...</Text>
       </SafeAreaView>
     );
   }
@@ -195,19 +196,23 @@ function RaccoonCreekApp() {
 
       {view === 'round' && activeRound && evaluation && (
         <View style={styles.roundContainer}>
-          {/* Compact Raccoon Creek Active Round Header */}
-          <View style={styles.roundTopBar}>
-            <Pressable
-              style={styles.homeIconBtn}
-              onPress={() => setView('home')}
-            >
-              <Ionicons name="home-outline" size={20} color={RCColors.cream} />
-            </Pressable>
-            <RaccoonCrest compact />
-            <View style={styles.holeChipTop}>
-              <Text style={styles.holeChipTopText}>
-                Hole {activeRound.currentHole}
-              </Text>
+          {/* Compact The Roosters Active Round Header */}
+          <View style={styles.roundTopBarOuter}>
+            <View style={styles.roundTopBar}>
+              <Pressable
+                style={styles.homeIconBtn}
+                onPress={() => setView('home')}
+                accessibilityLabel="Back to Home"
+              >
+                <Ionicons name="home-outline" size={20} color={RCColors.white} />
+              </Pressable>
+              <RaccoonCrest compact />
+              <View style={styles.holeChipTop}>
+                <View style={styles.holeChipDot} />
+                <Text style={styles.holeChipTopText}>
+                  Hole {activeRound.currentHole}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -242,70 +247,88 @@ function RaccoonCreekApp() {
             )}
           </View>
 
-          {/* Bottom Tab Navigation */}
-          <View style={styles.bottomTabs}>
-            <Pressable
-              style={styles.tabItem}
-              onPress={() => setRoundTab('score')}
-            >
-              <Ionicons
-                name={roundTab === 'score' ? 'golf' : 'golf-outline'}
-                size={22}
-                color={
-                  roundTab === 'score' ? RCColors.pine : RCColors.inkSubtle
-                }
-              />
-              <Text
+          {/* Modern Bottom Tab Bar */}
+          <View style={styles.bottomTabsOuter}>
+            <View style={styles.bottomTabs}>
+              <Pressable
+                testID="tab-score"
                 style={[
-                  styles.tabLabel,
-                  roundTab === 'score' && styles.tabLabelActive,
+                  styles.tabItem,
+                  roundTab === 'score' && styles.tabItemActive,
                 ]}
+                onPress={() => setRoundTab('score')}
               >
-                Score Hole
-              </Text>
-            </Pressable>
+                <Ionicons
+                  name={roundTab === 'score' ? 'golf' : 'golf-outline'}
+                  size={20}
+                  color={
+                    roundTab === 'score' ? RCColors.pine : RCColors.inkSubtle
+                  }
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    roundTab === 'score' && styles.tabLabelActive,
+                  ]}
+                >
+                  Score Hole
+                </Text>
+              </Pressable>
 
-            <Pressable
-              style={styles.tabItem}
-              onPress={() => setRoundTab('scorecard')}
-            >
-              <Ionicons
-                name={roundTab === 'scorecard' ? 'grid' : 'grid-outline'}
-                size={22}
-                color={
-                  roundTab === 'scorecard' ? RCColors.pine : RCColors.inkSubtle
-                }
-              />
-              <Text
+              <Pressable
+                testID="tab-scorecard"
                 style={[
-                  styles.tabLabel,
-                  roundTab === 'scorecard' && styles.tabLabelActive,
+                  styles.tabItem,
+                  roundTab === 'scorecard' && styles.tabItemActive,
                 ]}
+                onPress={() => setRoundTab('scorecard')}
               >
-                Scorecard
-              </Text>
-            </Pressable>
+                <Ionicons
+                  name={roundTab === 'scorecard' ? 'grid' : 'grid-outline'}
+                  size={20}
+                  color={
+                    roundTab === 'scorecard'
+                      ? RCColors.pine
+                      : RCColors.inkSubtle
+                  }
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    roundTab === 'scorecard' && styles.tabLabelActive,
+                  ]}
+                >
+                  Scorecard
+                </Text>
+              </Pressable>
 
-            <Pressable
-              style={styles.tabItem}
-              onPress={() => setRoundTab('standings')}
-            >
-              <Ionicons
-                name={roundTab === 'standings' ? 'cash' : 'cash-outline'}
-                size={22}
-                color={
-                  roundTab === 'standings' ? RCColors.pine : RCColors.inkSubtle
-                }
-              />
-              <Text
+              <Pressable
+                testID="tab-standings"
                 style={[
-                  styles.tabLabel,
-                  roundTab === 'standings' && styles.tabLabelActive,
+                  styles.tabItem,
+                  roundTab === 'standings' && styles.tabItemActive,
                 ]}
+                onPress={() => setRoundTab('standings')}
               >
-                Standings & $
-              </Text>
-            </Pressable>
+                <Ionicons
+                  name={roundTab === 'standings' ? 'trophy' : 'trophy-outline'}
+                  size={20}
+                  color={
+                    roundTab === 'standings'
+                      ? RCColors.pine
+                      : RCColors.inkSubtle
+                  }
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    roundTab === 'standings' && styles.tabLabelActive,
+                  ]}
+                >
+                  The Roost & $
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       )}
@@ -333,8 +356,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 12,
   },
+  loadingEmoji: {
+    fontSize: 40,
+  },
   loadingText: {
-    color: RCColors.cream,
+    color: RCColors.white,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -342,50 +368,79 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: RCColors.parchment,
   },
-  roundTopBar: {
+  roundTopBarOuter: {
     backgroundColor: RCColors.pine,
-    paddingHorizontal: RCSpacing.md,
-    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: RCColors.roosterRed,
+  },
+  roundTopBar: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: RCSpacing.lg,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   homeIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: RCColors.pineDark,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   holeChipTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     backgroundColor: RCColors.pineDark,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RCRadius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(197,155,39,0.45)',
+    borderColor: 'rgba(226,168,30,0.45)',
+  },
+  holeChipDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: RCColors.roosterRed,
   },
   holeChipTopText: {
     color: RCColors.brass,
     fontSize: 12,
     fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   roundBody: {
     flex: 1,
   },
-  bottomTabs: {
-    flexDirection: 'row',
+  bottomTabsOuter: {
     backgroundColor: RCColors.cream,
     borderTopWidth: 1,
     borderTopColor: RCColors.border,
+    paddingHorizontal: 10,
     paddingVertical: 8,
+  },
+  bottomTabs: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
+    paddingVertical: 7,
+    borderRadius: RCRadius.md,
+  },
+  tabItemActive: {
+    backgroundColor: RCColors.sageTint,
   },
   tabLabel: {
     fontSize: 11,

@@ -10,15 +10,15 @@ interface ScoreBadgeProps {
 
 /**
  * Classic golf scorecard notation:
- * - Eagle or better (<= -2): double gold/red circle
- * - Birdie (-1): single red circle
- * - Par (0): clean plain number
- * - Bogey (+1): single slate square
- * - Double bogey+ (>= +2): double slate square
+ * - Eagle or better (<= -2): double gold circle
+ * - Birdie (-1): single Rooster-red circle
+ * - Par (0): clean bold numeral
+ * - Bogey (+1): single slate rounded square
+ * - Double bogey+ (>= +2): double slate rounded square
  */
 export function ScoreBadge({ score, par, size = 'sm' }: ScoreBadgeProps) {
-  const dim = size === 'sm' ? 28 : 34;
-  const fontSize = size === 'sm' ? 13 : 16;
+  const dim = size === 'sm' ? 28 : 36;
+  const fontSize = size === 'sm' ? 13 : 17;
 
   if (score === null || score === undefined) {
     return (
@@ -122,7 +122,7 @@ export function ScoreBadge({ score, par, size = 'sm' }: ScoreBadgeProps) {
           width: dim,
           height: dim,
           borderColor: RCColors.doubleBogey,
-          backgroundColor: '#E5E7EB',
+          backgroundColor: '#E8EDF2',
         },
       ]}
     >
@@ -132,7 +132,7 @@ export function ScoreBadge({ score, par, size = 'sm' }: ScoreBadgeProps) {
           {
             width: dim - 6,
             height: dim - 6,
-            borderRadius: 2,
+            borderRadius: 4,
             borderColor: RCColors.doubleBogey,
           },
         ]}
@@ -153,23 +153,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   outerCircle: {
-    borderWidth: 1.5,
+    borderWidth: 1.75,
     alignItems: 'center',
     justifyContent: 'center',
   },
   outerSquare: {
-    borderWidth: 1.5,
-    borderRadius: 4,
+    borderWidth: 1.75,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
   innerShape: {
-    borderWidth: 1.2,
+    borderWidth: 1.25,
     alignItems: 'center',
     justifyContent: 'center',
   },
   scoreText: {
-    fontWeight: '700',
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   emptyText: {
     color: RCColors.inkSubtle,

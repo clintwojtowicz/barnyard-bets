@@ -13,10 +13,7 @@ import { NinePointHolePanel } from '../components/NinePointHolePanel';
 import { PigAndWolfHolePanel } from '../components/PigAndWolfHolePanel';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { VegasHolePanel } from '../components/VegasHolePanel';
-import {
-  getHole,
-  getRoundHoleOrder,
-} from '../data/raccoonCreekCourse';
+import { getHole, getRoundHoleOrder } from '../data/raccoonCreekCourse';
 import {
   getPlayerNetScore,
   getPlayerRoundTotals,
@@ -26,6 +23,7 @@ import {
   formatMoney,
   formatToPar,
   RCColors,
+  RCLayout,
   RCRadius,
   RCShadow,
   RCSpacing,
@@ -36,7 +34,11 @@ interface ScoreHoleScreenProps {
   round: RoundState;
   evaluation: RoundEvaluation;
   onSelectHole: (holeNumber: number) => void;
-  onSetScore: (playerId: string, holeNumber: number, strokes: number | null) => void;
+  onSetScore: (
+    playerId: string,
+    holeNumber: number,
+    strokes: number | null
+  ) => void;
   onCommitHoleAndAdvance: (
     holeNumber: number,
     defaultPar: number,
@@ -92,13 +94,14 @@ export function ScoreHoleScreen({
 
   const isHoleFullyScored = (h: number) =>
     round.players.every(
-      (p) => round.scores[p.id]?.[h] !== null && round.scores[p.id]?.[h] !== undefined
+      (p) =>
+        round.scores[p.id]?.[h] !== null &&
+        round.scores[p.id]?.[h] !== undefined
     );
 
   const adjustScore = (playerId: string, delta: number) => {
     const current = round.scores[playerId]?.[holeNumber] ?? null;
     if (current === null) {
-      // Par is shown as the default; + goes straight to Bogey, - goes straight to Birdie
       const initial = Math.max(1, Math.min(15, hole.par + delta));
       onSetScore(playerId, holeNumber, initial);
       return;
@@ -142,7 +145,7 @@ export function ScoreHoleScreen({
                   <View
                     style={[
                       styles.holeDoneDot,
-                      active && { backgroundColor: RCColors.brass },
+                      active && { backgroundColor: RCColors.roosterRed },
                     ]}
                   />
                 )}
@@ -154,260 +157,278 @@ export function ScoreHoleScreen({
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.scrollOuter}
         showsVerticalScrollIndicator={false}
       >
-        {/* Official Raccoon Creek Hole Banner */}
-        <View style={styles.holeBanner}>
-          <View style={styles.holeBannerTop}>
-            <View>
-              <Text style={styles.holeNineTag}>
-                {holeNumber <= 9 ? 'FRONT NINE' : 'BACK NINE'} • RACCOON CREEK
-              </Text>
-              <Text style={styles.holeHeading}>Hole {hole.number}</Text>
-            </View>
-            <View style={styles.holeStatsRow}>
-              <View style={styles.holeStatBox}>
-                <Text style={styles.holeStatLabel}>PAR</Text>
-                <Text style={styles.holeStatVal}>{hole.par}</Text>
-              </View>
-              <View style={styles.holeStatBox}>
-                <Text style={styles.holeStatLabel}>HCP</Text>
-                <Text style={styles.holeStatVal}>{hole.handicap}</Text>
-              </View>
-              <View style={styles.holeStatBox}>
-                <Text style={styles.holeStatLabel}>
-                  {primaryTee.toUpperCase()}
+        <View style={styles.scrollContent}>
+          {/* Modern Hole Banner */}
+          <View style={styles.holeBanner}>
+            <View style={styles.holeBannerTop}>
+              <View>
+                <Text style={styles.holeNineTag}>
+                  {holeNumber <= 9 ? 'FRONT NINE' : 'BACK NINE'} • RACCOON CREEK
                 </Text>
-                <Text style={styles.holeStatVal}>{yardage}</Text>
+                <Text style={styles.holeHeading}>Hole {hole.number}</Text>
+              </View>
+              <View style={styles.holeStatsRow}>
+                <View style={styles.holeStatBox}>
+                  <Text style={styles.holeStatLabel}>PAR</Text>
+                  <Text style={styles.holeStatVal}>{hole.par}</Text>
+                </View>
+                <View style={styles.holeStatBox}>
+                  <Text style={styles.holeStatLabel}>HCP</Text>
+                  <Text style={styles.holeStatVal}>{hole.handicap}</Text>
+                </View>
+                <View style={styles.holeStatBox}>
+                  <Text style={styles.holeStatLabel}>
+                    {primaryTee.toUpperCase()}
+                  </Text>
+                  <Text style={styles.holeStatVal}>{yardage}</Text>
+                </View>
               </View>
             </View>
+            {hole.note ? <Text style={styles.holeNote}>{hole.note}</Text> : null}
           </View>
-          {hole.note ? (
-            <Text style={styles.holeNote}>{hole.note}</Text>
-          ) : null}
-        </View>
 
-        {/* Player Score Entry Cards */}
-        <View style={styles.playersWrap}>
-          {round.players.map((player) => {
-            const gross = round.scores[player.id]?.[holeNumber] ?? null;
-            const strokes = getStrokesOnHole(player.handicap, hole.handicap);
-            const net = getPlayerNetScore(gross, player.handicap, holeNumber);
-            const totals = getPlayerRoundTotals(round, player);
-            const playerNetMoney = evaluation.totalNetByPlayer[player.id] ?? 0;
+          {/* Player Score Entry Cards */}
+          <View style={styles.playersWrap}>
+            {round.players.map((player) => {
+              const gross = round.scores[player.id]?.[holeNumber] ?? null;
+              const strokes = getStrokesOnHole(player.handicap, hole.handicap);
+              const net = getPlayerNetScore(gross, player.handicap, holeNumber);
+              const totals = getPlayerRoundTotals(round, player);
+              const playerNetMoney = evaluation.totalNetByPlayer[player.id] ?? 0;
 
-            return (
-              <View key={player.id} style={styles.playerScoreCard}>
-                <View style={styles.playerInfoCol}>
-                  <View style={styles.playerNameRow}>
-                    <View
-                      style={[
-                        styles.colorStripe,
-                        { backgroundColor: player.color },
-                      ]}
-                    />
-                    <Text style={styles.playerName} numberOfLines={1}>
-                      {player.name}
-                    </Text>
-                    {anyNetGame && strokes > 0 && (
-                      <View style={styles.strokePips}>
-                        {Array.from({ length: strokes }).map((_, idx) => (
-                          <View key={idx} style={styles.strokePip} />
-                        ))}
-                      </View>
-                    )}
-                  </View>
-
-                  <View style={styles.playerSubRow}>
-                    <Text style={styles.playerSubText}>
-                      HCP {player.handicap}
-                      {totals.holesPlayed > 0
-                        ? ` • ${formatToPar(totals.grossToPar)} (${totals.grossTotal})`
-                        : ''}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.playerMoneyTag,
-                        playerNetMoney > 0 && { color: RCColors.moneyPositive },
-                        playerNetMoney < 0 && { color: RCColors.moneyNegative },
-                      ]}
-                    >
-                      {formatMoney(playerNetMoney)}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Stepper Controls */}
-                <View style={styles.stepperCol}>
-                  <View style={styles.stepperRow}>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.stepBtn,
-                        pressed && styles.stepBtnPressed,
-                      ]}
-                      onPress={() => adjustScore(player.id, -1)}
-                    >
-                      <Ionicons name="remove" size={22} color={RCColors.pine} />
-                    </Pressable>
-
-                    <Pressable
-                      style={styles.scoreCenterTap}
-                      onPress={() => {
-                        if (gross === null) {
-                          onSetScore(player.id, holeNumber, hole.par);
-                        }
-                      }}
-                    >
-                      {gross !== null ? (
-                        <ScoreBadge score={gross} par={hole.par} size="md" />
-                      ) : (
-                        <View style={styles.parDefaultBox}>
-                          <Text style={styles.parDefaultNum}>{hole.par}</Text>
-                          <Text style={styles.parDefaultSub}>Par</Text>
+              return (
+                <View key={player.id} style={styles.playerScoreCard}>
+                  <View style={styles.playerInfoCol}>
+                    <View style={styles.playerNameRow}>
+                      <View
+                        style={[
+                          styles.colorStripe,
+                          { backgroundColor: player.color },
+                        ]}
+                      />
+                      <Text style={styles.playerName} numberOfLines={1}>
+                        {player.name}
+                      </Text>
+                      {anyNetGame && strokes > 0 && (
+                        <View style={styles.strokePips}>
+                          {Array.from({ length: strokes }).map((_, idx) => (
+                            <View key={idx} style={styles.strokePip} />
+                          ))}
                         </View>
                       )}
-                    </Pressable>
+                    </View>
 
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.stepBtn,
-                        pressed && styles.stepBtnPressed,
-                      ]}
-                      onPress={() => adjustScore(player.id, 1)}
-                    >
-                      <Ionicons name="add" size={22} color={RCColors.pine} />
-                    </Pressable>
+                    <View style={styles.playerSubRow}>
+                      <Text style={styles.playerSubText}>
+                        {totals.holesPlayed > 0
+                          ? `${formatToPar(totals.grossToPar)} (${totals.grossTotal})`
+                          : `HCP ${player.handicap}`}
+                      </Text>
+                      <View
+                        style={[
+                          styles.moneyMiniPill,
+                          playerNetMoney > 0 && {
+                            backgroundColor: RCColors.moneyPositiveBg,
+                          },
+                          playerNetMoney < 0 && {
+                            backgroundColor: RCColors.moneyNegativeBg,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.playerMoneyTag,
+                            playerNetMoney > 0 && {
+                              color: RCColors.moneyPositive,
+                            },
+                            playerNetMoney < 0 && {
+                              color: RCColors.moneyNegative,
+                            },
+                          ]}
+                        >
+                          {formatMoney(playerNetMoney)}
+                        </Text>
+                      </View>
+                    </View>
                   </View>
 
-                  {anyNetGame && net !== null && strokes !== 0 && (
-                    <Text style={styles.netHint}>Net {net}</Text>
-                  )}
+                  {/* Large Thumb-Friendly Stepper */}
+                  <View style={styles.stepperCol}>
+                    <View style={styles.stepperRow}>
+                      <Pressable
+                        testID={`score-minus-${player.id}`}
+                        style={({ pressed }) => [
+                          styles.stepBtn,
+                          pressed && styles.stepBtnPressed,
+                        ]}
+                        onPress={() => adjustScore(player.id, -1)}
+                      >
+                        <Ionicons name="remove" size={22} color={RCColors.pine} />
+                      </Pressable>
+
+                      <Pressable
+                        testID={`score-value-${player.id}`}
+                        style={styles.scoreCenterTap}
+                        onPress={() => {
+                          if (gross === null) {
+                            onSetScore(player.id, holeNumber, hole.par);
+                          }
+                        }}
+                      >
+                        {gross !== null ? (
+                          <ScoreBadge score={gross} par={hole.par} size="md" />
+                        ) : (
+                          <View style={styles.parDefaultBox}>
+                            <Text style={styles.parDefaultNum}>{hole.par}</Text>
+                            <Text style={styles.parDefaultSub}>Par</Text>
+                          </View>
+                        )}
+                      </Pressable>
+
+                      <Pressable
+                        testID={`score-plus-${player.id}`}
+                        style={({ pressed }) => [
+                          styles.stepBtn,
+                          pressed && styles.stepBtnPressed,
+                        ]}
+                        onPress={() => adjustScore(player.id, 1)}
+                      >
+                        <Ionicons name="add" size={22} color={RCColors.pine} />
+                      </Pressable>
+                    </View>
+
+                    {anyNetGame && net !== null && strokes !== 0 && (
+                      <Text style={styles.netHint}>Net {net}</Text>
+                    )}
+                  </View>
                 </View>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Banker Hole Controls (if active) */}
-        {activeBankerGame && (
-          <BankerHolePanel
-            round={round}
-            game={activeBankerGame}
-            holeNumber={holeNumber}
-            onUpdateEvent={(eventData) =>
-              onUpdateHoleEvent(
-                holeNumber,
-                activeBankerGame.id,
-                eventData as Record<string, unknown>
-              )
-            }
-          />
-        )}
-
-        {/* Match Play (Individual & 2v2) Hole Controls */}
-        {activeMatchPlayGames.map((mpGame) => (
-          <MatchPlayHolePanel
-            key={mpGame.id}
-            round={round}
-            game={mpGame}
-            holeNumber={holeNumber}
-            onUpdateEvent={(eventData) =>
-              onUpdateHoleEvent(holeNumber, mpGame.id, eventData)
-            }
-          />
-        ))}
-
-        {/* 9-Point Hole Panel */}
-        {activeNinePointGame && (
-          <NinePointHolePanel
-            round={round}
-            game={activeNinePointGame}
-            holeNumber={holeNumber}
-          />
-        )}
-
-        {/* Pig & Wolf Hole Panel */}
-        {activePigWolfGame && (
-          <PigAndWolfHolePanel
-            round={round}
-            game={activePigWolfGame}
-            holeNumber={holeNumber}
-            onUpdateEvent={(eventData) =>
-              onUpdateHoleEvent(
-                holeNumber,
-                activePigWolfGame.id,
-                eventData as Record<string, unknown>
-              )
-            }
-          />
-        )}
-
-        {/* Vegas (2 vs 2) Hole Panel */}
-        {activeVegasGame && (
-          <VegasHolePanel
-            round={round}
-            game={activeVegasGame}
-            holeNumber={holeNumber}
-          />
-        )}
-
-        {/* Live Games Snapshot Strip (tap to view full Standings) */}
-        <Pressable style={styles.liveStripCard} onPress={onOpenStandings}>
-          <View style={styles.liveStripHeader}>
-            <View style={styles.liveStripTitleRow}>
-              <Ionicons name="stats-chart" size={16} color={RCColors.brass} />
-              <Text style={styles.liveStripTitle}>
-                Active Games ({evaluation.gameStandings.length})
-              </Text>
-            </View>
-            <Text style={styles.liveStripLink}>View Standings →</Text>
+              );
+            })}
           </View>
-          {evaluation.gameStandings.map((g) => (
-            <View key={g.gameId} style={styles.liveGameLine}>
-              <Text style={styles.liveGameName}>{g.title}</Text>
-              <Text style={styles.liveGameStatus} numberOfLines={1}>
-                {g.statusHeadline}
-              </Text>
-            </View>
-          ))}
-        </Pressable>
 
-        {/* Prev / Next Hole Navigation (follows starting hole play order) */}
-        <View style={styles.navRow}>
-          <Pressable
-            disabled={prevHoleNumber === null}
-            onPress={() => {
-              if (prevHoleNumber !== null) onSelectHole(prevHoleNumber);
-            }}
-            style={[
-              styles.navBtnSecondary,
-              prevHoleNumber === null && styles.navBtnDisabled,
-            ]}
-          >
-            <Ionicons name="chevron-back" size={18} color={RCColors.pine} />
-            <Text style={styles.navBtnSecondaryText}>
-              {prevHoleNumber !== null ? `Hole ${prevHoleNumber}` : 'Start'}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() =>
-              onCommitHoleAndAdvance(holeNumber, hole.par, nextHoleNumber)
-            }
-            style={styles.navBtnPrimary}
-          >
-            <Text style={styles.navBtnPrimaryText}>
-              {nextHoleNumber !== null
-                ? `Next: Hole ${nextHoleNumber}`
-                : 'Save & Final Ledger'}
-            </Text>
-            <Ionicons
-              name={nextHoleNumber !== null ? 'chevron-forward' : 'cash-outline'}
-              size={18}
-              color={RCColors.cream}
+          {/* Active Game Hole Panels */}
+          {activeBankerGame && (
+            <BankerHolePanel
+              round={round}
+              game={activeBankerGame}
+              holeNumber={holeNumber}
+              onUpdateEvent={(eventData) =>
+                onUpdateHoleEvent(
+                  holeNumber,
+                  activeBankerGame.id,
+                  eventData as Record<string, unknown>
+                )
+              }
             />
+          )}
+
+          {activeMatchPlayGames.map((mpGame) => (
+            <MatchPlayHolePanel
+              key={mpGame.id}
+              round={round}
+              game={mpGame}
+              holeNumber={holeNumber}
+              onUpdateEvent={(eventData) =>
+                onUpdateHoleEvent(holeNumber, mpGame.id, eventData)
+              }
+            />
+          ))}
+
+          {activeNinePointGame && (
+            <NinePointHolePanel
+              round={round}
+              game={activeNinePointGame}
+              holeNumber={holeNumber}
+            />
+          )}
+
+          {activePigWolfGame && (
+            <PigAndWolfHolePanel
+              round={round}
+              game={activePigWolfGame}
+              holeNumber={holeNumber}
+              onUpdateEvent={(eventData) =>
+                onUpdateHoleEvent(
+                  holeNumber,
+                  activePigWolfGame.id,
+                  eventData as Record<string, unknown>
+                )
+              }
+            />
+          )}
+
+          {activeVegasGame && (
+            <VegasHolePanel
+              round={round}
+              game={activeVegasGame}
+              holeNumber={holeNumber}
+            />
+          )}
+
+          {/* Live Games Snapshot Strip */}
+          <Pressable style={styles.liveStripCard} onPress={onOpenStandings}>
+            <View style={styles.liveStripHeader}>
+              <View style={styles.liveStripTitleRow}>
+                <Text style={styles.liveStripEmoji}>🐓</Text>
+                <Text style={styles.liveStripTitle}>
+                  Active Games ({evaluation.gameStandings.length})
+                </Text>
+              </View>
+              <Text style={styles.liveStripLink}>Open The Roost →</Text>
+            </View>
+            {evaluation.gameStandings.map((g) => (
+              <View key={g.gameId} style={styles.liveGameLine}>
+                <Text style={styles.liveGameName}>{g.title}</Text>
+                <Text style={styles.liveGameStatus} numberOfLines={1}>
+                  {g.statusHeadline}
+                </Text>
+              </View>
+            ))}
           </Pressable>
+
+          {/* Prev / Next Hole Navigation */}
+          <View style={styles.navRow}>
+            <Pressable
+              testID="prev-hole"
+              disabled={prevHoleNumber === null}
+              onPress={() => {
+                if (prevHoleNumber !== null) onSelectHole(prevHoleNumber);
+              }}
+              style={[
+                styles.navBtnSecondary,
+                prevHoleNumber === null && styles.navBtnDisabled,
+              ]}
+            >
+              <Ionicons name="chevron-back" size={18} color={RCColors.pine} />
+              <Text style={styles.navBtnSecondaryText}>
+                {prevHoleNumber !== null ? `Hole ${prevHoleNumber}` : 'Start'}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              testID="next-hole"
+              onPress={() =>
+                onCommitHoleAndAdvance(holeNumber, hole.par, nextHoleNumber)
+              }
+              style={styles.navBtnPrimary}
+            >
+              <Text style={styles.navBtnPrimaryText}>
+                {nextHoleNumber !== null
+                  ? `Next: Hole ${nextHoleNumber}`
+                  : 'Save & Final Ledger'}
+              </Text>
+              <Ionicons
+                name={
+                  nextHoleNumber !== null ? 'chevron-forward' : 'trophy-outline'
+                }
+                size={18}
+                color={RCColors.white}
+              />
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -425,20 +446,20 @@ const styles = StyleSheet.create({
   },
   ribbonContent: {
     paddingHorizontal: RCSpacing.md,
-    gap: 6,
+    gap: 7,
   },
   holePill: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   holePillActive: {
-    backgroundColor: RCColors.cream,
+    backgroundColor: RCColors.white,
     borderWidth: 2,
-    borderColor: RCColors.brass,
+    borderColor: RCColors.roosterRed,
   },
   holePillDone: {
     backgroundColor: RCColors.fairway,
@@ -446,37 +467,43 @@ const styles = StyleSheet.create({
   holePillNum: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#CFE0D7',
+    color: '#BBD2C7',
+    fontVariant: ['tabular-nums'],
   },
   holePillNumActive: {
     color: RCColors.pineDark,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   holePillNumDone: {
-    color: RCColors.cream,
+    color: RCColors.white,
   },
   holeDoneDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: RCColors.cream,
+    backgroundColor: RCColors.brass,
     position: 'absolute',
     bottom: 4,
   },
   scroll: {
     flex: 1,
   },
-  scrollContent: {
+  scrollOuter: {
     padding: RCSpacing.lg,
-    paddingBottom: 28,
+    paddingBottom: 32,
+  },
+  scrollContent: {
+    width: '100%',
+    maxWidth: RCLayout.maxContentWidth,
+    alignSelf: 'center',
     gap: 14,
   },
   holeBanner: {
     backgroundColor: RCColors.pine,
-    borderRadius: RCRadius.lg,
-    padding: 16,
+    borderRadius: RCRadius.xl,
+    padding: 18,
     gap: 8,
-    ...RCShadow.card,
+    ...RCShadow.raised,
   },
   holeBannerTop: {
     flexDirection: 'row',
@@ -486,40 +513,42 @@ const styles = StyleSheet.create({
   holeNineTag: {
     fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 1,
+    letterSpacing: 1.1,
     color: RCColors.brass,
   },
   holeHeading: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: RCColors.cream,
+    fontSize: 30,
+    fontWeight: '900',
+    color: RCColors.white,
+    letterSpacing: -0.6,
   },
   holeStatsRow: {
     flexDirection: 'row',
     gap: 8,
   },
   holeStatBox: {
-    backgroundColor: RCColors.pineDark,
-    borderRadius: RCRadius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    backgroundColor: 'rgba(255,255,255,0.09)',
+    borderRadius: RCRadius.md,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
     alignItems: 'center',
-    minWidth: 50,
+    minWidth: 52,
   },
   holeStatLabel: {
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#A7C4B5',
     letterSpacing: 0.6,
   },
   holeStatVal: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: RCColors.cream,
+    fontSize: 18,
+    fontWeight: '900',
+    color: RCColors.white,
+    fontVariant: ['tabular-nums'],
   },
   holeNote: {
     fontSize: 12,
-    color: '#D5E5DC',
+    color: '#C7DDD3',
     fontStyle: 'italic',
   },
   playersWrap: {
@@ -527,8 +556,8 @@ const styles = StyleSheet.create({
   },
   playerScoreCard: {
     backgroundColor: RCColors.cream,
-    borderRadius: RCRadius.md,
-    padding: 12,
+    borderRadius: RCRadius.lg,
+    padding: 14,
     borderWidth: 1,
     borderColor: RCColors.border,
     flexDirection: 'row',
@@ -539,16 +568,16 @@ const styles = StyleSheet.create({
   },
   playerInfoCol: {
     flex: 1,
-    gap: 4,
+    gap: 5,
   },
   playerNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   colorStripe: {
     width: 4,
-    height: 18,
+    height: 20,
     borderRadius: 2,
   },
   playerName: {
@@ -566,23 +595,31 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: RCColors.barnwood,
+    backgroundColor: RCColors.roosterRed,
   },
   playerSubRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingLeft: 11,
+    paddingLeft: 12,
   },
   playerSubText: {
     fontSize: 12,
     color: RCColors.inkMuted,
-    fontWeight: '600',
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  moneyMiniPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: RCRadius.pill,
+    backgroundColor: RCColors.stone,
   },
   playerMoneyTag: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     color: RCColors.inkMuted,
+    fontVariant: ['tabular-nums'],
   },
   stepperCol: {
     alignItems: 'center',
@@ -591,57 +628,57 @@ const styles = StyleSheet.create({
   stepperRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   stepBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: RCColors.sageTint,
-    borderWidth: 1,
-    borderColor: '#C5DBC9',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnPressed: {
-    backgroundColor: '#CFE4D4',
+    backgroundColor: '#D5EAE0',
   },
   scoreCenterTap: {
-    minWidth: 54,
-    height: 40,
+    minWidth: 46,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
   parDefaultBox: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 44,
+    minWidth: 42,
   },
   parDefaultNum: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
     color: RCColors.inkMuted,
-    lineHeight: 20,
+    lineHeight: 22,
+    fontVariant: ['tabular-nums'],
   },
   parDefaultSub: {
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.inkSubtle,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
   netHint: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.creek,
   },
   liveStripCard: {
     backgroundColor: RCColors.cream,
-    borderRadius: RCRadius.md,
-    padding: 14,
+    borderRadius: RCRadius.lg,
+    padding: 15,
     borderWidth: 1,
     borderColor: RCColors.border,
     gap: 8,
+    ...RCShadow.card,
   },
   liveStripHeader: {
     flexDirection: 'row',
@@ -653,6 +690,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
+  liveStripEmoji: {
+    fontSize: 15,
+  },
   liveStripTitle: {
     fontSize: 14,
     fontWeight: '800',
@@ -660,15 +700,15 @@ const styles = StyleSheet.create({
   },
   liveStripLink: {
     fontSize: 12,
-    fontWeight: '700',
-    color: RCColors.pine,
+    fontWeight: '800',
+    color: RCColors.roosterRed,
   },
   liveGameLine: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
-    paddingTop: 6,
+    paddingTop: 7,
     borderTopWidth: 1,
     borderTopColor: RCColors.stone,
   },
@@ -694,7 +734,7 @@ const styles = StyleSheet.create({
     borderRadius: RCRadius.md,
     borderWidth: 1,
     borderColor: RCColors.border,
-    paddingVertical: 14,
+    paddingVertical: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -705,23 +745,23 @@ const styles = StyleSheet.create({
   },
   navBtnSecondaryText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
     color: RCColors.pine,
   },
   navBtnPrimary: {
-    flex: 1.4,
+    flex: 1.5,
     backgroundColor: RCColors.pine,
     borderRadius: RCRadius.md,
-    paddingVertical: 14,
+    paddingVertical: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    ...RCShadow.card,
+    ...RCShadow.raised,
   },
   navBtnPrimaryText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
-    color: RCColors.cream,
+    color: RCColors.white,
   },
 });
