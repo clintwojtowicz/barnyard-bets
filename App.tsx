@@ -164,7 +164,7 @@ function RaccoonCreekApp() {
       <SafeAreaView style={styles.loadingScreen}>
         <Text style={styles.loadingEmoji}>🐓</Text>
         <ActivityIndicator size="large" color={RCColors.brass} />
-        <Text style={styles.loadingText}>Waking up The Roosters...</Text>
+        <Text style={styles.loadingText}>Opening Barnyard Bets...</Text>
       </SafeAreaView>
     );
   }

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import App from '../../App';
 
-describe('The Roosters App Integration Tests', () => {
+describe('Barnyard Bets App Integration Tests', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
   });
@@ -12,8 +12,8 @@ describe('The Roosters App Integration Tests', () => {
     const screen = await render(<App />);
 
     // Home screen renders after AsyncStorage hydration
-    expect(await screen.findByText('The Roosters')).toBeTruthy();
-    expect(screen.getByText('Raccoon Creek GC • Littleton, CO')).toBeTruthy();
+    expect(await screen.findByText('Barnyard Bets')).toBeTruthy();
+    expect(screen.getByText('THE ROOSTERS • RACCOON CREEK GC')).toBeTruthy();
     expect(screen.getByText('Banker')).toBeTruthy();
     expect(screen.getByText('Vegas (2 vs 2)')).toBeTruthy();
 
@@ -69,7 +69,7 @@ describe('The Roosters App Integration Tests', () => {
 
   it('keeps Match Play money at $0 until a 9 or 18-hole match closes', async () => {
     const screen = await render(<App />);
-    expect(await screen.findByText('The Roosters')).toBeTruthy();
+    expect(await screen.findByText('Barnyard Bets')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('start-new-round'));
 

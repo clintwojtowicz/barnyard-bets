@@ -18,8 +18,8 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
           <Text style={styles.compactEmoji}>🐓</Text>
         </View>
         <View>
-          <Text style={styles.compactTitle}>THE ROOSTERS</Text>
-          <Text style={styles.compactSub}>Raccoon Creek GC</Text>
+          <Text style={styles.compactTitle}>BARNYARD BETS</Text>
+          <Text style={styles.compactSub}>The Roosters • Raccoon Creek</Text>
         </View>
       </View>
     );
@@ -37,11 +37,11 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
         <View style={styles.heroTextCol}>
           <View style={styles.kickerRow}>
             <View style={styles.kickerDot} />
-            <Text style={styles.kicker}>DAWN PATROL • RISE & GRIND</Text>
+            <Text style={styles.kicker}>THE ROOSTERS • RACCOON CREEK GC</Text>
           </View>
-          <Text style={styles.title}>The Roosters</Text>
+          <Text style={styles.title}>Barnyard Bets</Text>
           <Text style={styles.subtitle}>
-            Raccoon Creek GC • Littleton, CO
+            Littleton, CO • Home of The Barn
           </Text>
         </View>
       </View>
