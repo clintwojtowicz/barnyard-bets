@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Barnyard Bets",
-    "slug": "raccoon-creek-golf",
+    "slug": "barnyard-bets",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,10 +13,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.raccooncreek.golfgames"
+      "bundleIdentifier": "com.barnyardbets.app"
     },
     "android": {
-      "package": "com.raccooncreek.golfgames",
+      "package": "com.barnyardbets.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E3B2C",
         "foregroundImage": "./assets/android-icon-foreground.png"
