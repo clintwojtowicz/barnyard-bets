@@ -1,0 +1,178 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { RCColors } from '../theme/raccoonCreek';
+
+interface ScoreBadgeProps {
+  score: number | null | undefined;
+  par: number;
+  size?: 'sm' | 'md';
+}
+
+/**
+ * Classic golf scorecard notation:
+ * - Eagle or better (<= -2): double gold/red circle
+ * - Birdie (-1): single red circle
+ * - Par (0): clean plain number
+ * - Bogey (+1): single slate square
+ * - Double bogey+ (>= +2): double slate square
+ */
+export function ScoreBadge({ score, par, size = 'sm' }: ScoreBadgeProps) {
+  const dim = size === 'sm' ? 28 : 34;
+  const fontSize = size === 'sm' ? 13 : 16;
+
+  if (score === null || score === undefined) {
+    return (
+      <View style={[styles.cell, { width: dim, height: dim }]}>
+        <Text style={[styles.emptyText, { fontSize }]}>–</Text>
+      </View>
+    );
+  }
+
+  const diff = score - par;
+
+  if (diff <= -2) {
+    return (
+      <View
+        style={[
+          styles.outerCircle,
+          {
+            width: dim,
+            height: dim,
+            borderRadius: dim / 2,
+            borderColor: RCColors.eagle,
+            backgroundColor: RCColors.brassLight,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.innerShape,
+            {
+              width: dim - 6,
+              height: dim - 6,
+              borderRadius: (dim - 6) / 2,
+              borderColor: RCColors.eagle,
+            },
+          ]}
+        >
+          <Text style={[styles.scoreText, { fontSize, color: RCColors.eagle }]}>
+            {score}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (diff === -1) {
+    return (
+      <View
+        style={[
+          styles.outerCircle,
+          {
+            width: dim,
+            height: dim,
+            borderRadius: dim / 2,
+            borderColor: RCColors.birdie,
+            backgroundColor: RCColors.birdieBg,
+          },
+        ]}
+      >
+        <Text style={[styles.scoreText, { fontSize, color: RCColors.birdie }]}>
+          {score}
+        </Text>
+      </View>
+    );
+  }
+
+  if (diff === 0) {
+    return (
+      <View style={[styles.cell, { width: dim, height: dim }]}>
+        <Text style={[styles.scoreText, { fontSize, color: RCColors.ink }]}>
+          {score}
+        </Text>
+      </View>
+    );
+  }
+
+  if (diff === 1) {
+    return (
+      <View
+        style={[
+          styles.outerSquare,
+          {
+            width: dim,
+            height: dim,
+            borderColor: RCColors.bogey,
+            backgroundColor: RCColors.bogeyBg,
+          },
+        ]}
+      >
+        <Text style={[styles.scoreText, { fontSize, color: RCColors.bogey }]}>
+          {score}
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View
+      style={[
+        styles.outerSquare,
+        {
+          width: dim,
+          height: dim,
+          borderColor: RCColors.doubleBogey,
+          backgroundColor: '#E5E7EB',
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.innerShape,
+          {
+            width: dim - 6,
+            height: dim - 6,
+            borderRadius: 2,
+            borderColor: RCColors.doubleBogey,
+          },
+        ]}
+      >
+        <Text
+          style={[styles.scoreText, { fontSize, color: RCColors.doubleBogey }]}
+        >
+          {score}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  cell: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outerCircle: {
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outerSquare: {
+    borderWidth: 1.5,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  innerShape: {
+    borderWidth: 1.2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scoreText: {
+    fontWeight: '700',
+  },
+  emptyText: {
+    color: RCColors.inkSubtle,
+    fontWeight: '500',
+  },
+});
