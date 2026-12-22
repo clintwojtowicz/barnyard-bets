@@ -26,7 +26,8 @@ export function getStrokesOnHole(
   const fullCycles = Math.floor(abs / 18);
   const remainder = abs % 18;
   const threshold = 19 - remainder;
-  return -(fullCycles + (holeHandicapIndex >= threshold ? 1 : 0));
+  const giveBack = fullCycles + (holeHandicapIndex >= threshold ? 1 : 0);
+  return giveBack === 0 ? 0 : -giveBack;
 }
 
 /**
