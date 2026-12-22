@@ -102,6 +102,7 @@ export interface RoundState {
   startingHole?: number; // 1..18 (defaults to 1; commonly 1 or 10)
   currentHole: number; // 1..18
   status: 'in_progress' | 'completed';
+  archived?: boolean; // When true, hidden from Home screen Recent Rounds
 }
 
 export interface GamePlayerRow {

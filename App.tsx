@@ -23,6 +23,7 @@ import {
   loadSavedPlayers,
   saveActiveRound,
   savePlayersRoster,
+  setRoundArchived,
 } from './src/storage/roundStorage';
 import { RCColors, RCLayout, RCRadius, RCSpacing } from './src/theme/raccoonCreek';
 import { Player, RoundState } from './src/types/golf';
@@ -35,8 +36,20 @@ function RaccoonCreekApp() {
   const [view, setView] = useState<AppView>('home');
   const [roundTab, setRoundTab] = useState<RoundTab>('score');
   const [activeRound, setActiveRound] = useState<RoundState | null>(null);
+  const [viewingPastRoundId, setViewingPastRoundId] = useState<string | null>(
+    null
+  );
   const [roundHistory, setRoundHistory] = useState<RoundState[]>([]);
   const [savedPlayers, setSavedPlayers] = useState<Player[]>([]);
+
+  const displayedRound = useMemo(() => {
+    if (viewingPastRoundId) {
+      return (
+        roundHistory.find((r) => r.id === viewingPastRoundId) ?? activeRound
+      );
+    }
+    return activeRound;
+  }, [viewingPastRoundId, roundHistory, activeRound]);
 
   useEffect(() => {
     async function hydrate() {
@@ -54,11 +67,12 @@ function RaccoonCreekApp() {
   }, []);
 
   const evaluation = useMemo(
-    () => (activeRound ? evaluateRound(activeRound) : null),
-    [activeRound]
+    () => (displayedRound ? evaluateRound(displayedRound) : null),
+    [displayedRound]
   );
 
   const persistRound = (nextRound: RoundState) => {
+    if (viewingPastRoundId) return;
     setActiveRound(nextRound);
     void saveActiveRound(nextRound);
   };
@@ -66,7 +80,9 @@ function RaccoonCreekApp() {
   const handleStartRound = (newRound: RoundState, roster: Player[]) => {
     setSavedPlayers(roster);
     void savePlayersRoster(roster);
-    persistRound(newRound);
+    setViewingPastRoundId(null);
+    setActiveRound(newRound);
+    void saveActiveRound(newRound);
     setRoundTab('score');
     setView('round');
   };
@@ -150,13 +166,26 @@ function RaccoonCreekApp() {
     const nextHistory = await archiveRound(activeRound);
     setRoundHistory(nextHistory);
     setActiveRound(null);
+    setViewingPastRoundId(null);
     setView('home');
   };
 
   const handleOpenPastRound = (pastRound: RoundState) => {
-    setActiveRound(pastRound);
+    setViewingPastRoundId(pastRound.id);
     setRoundTab('standings');
     setView('round');
+  };
+
+  const handleSetPastRoundArchived = async (
+    roundId: string,
+    archived: boolean
+  ) => {
+    const nextHistory = await setRoundArchived(roundId, archived);
+    setRoundHistory(nextHistory);
+    if (archived && viewingPastRoundId === roundId) {
+      setViewingPastRoundId(null);
+      setView('home');
+    }
   };
 
   if (!hydrated) {
@@ -179,10 +208,12 @@ function RaccoonCreekApp() {
           roundHistory={roundHistory}
           onStartNewRound={() => setView('setup')}
           onResumeRound={() => {
+            setViewingPastRoundId(null);
             setRoundTab('score');
             setView('round');
           }}
           onOpenPastRound={handleOpenPastRound}
+          onArchivePastRound={handleSetPastRoundArchived}
         />
       )}
 
@@ -194,14 +225,17 @@ function RaccoonCreekApp() {
         />
       )}
 
-      {view === 'round' && activeRound && evaluation && (
+      {view === 'round' && displayedRound && evaluation && (
         <View style={styles.roundContainer}>
           {/* Compact The Roosters Active Round Header */}
           <View style={styles.roundTopBarOuter}>
             <View style={styles.roundTopBar}>
               <Pressable
                 style={styles.homeIconBtn}
-                onPress={() => setView('home')}
+                onPress={() => {
+                  setViewingPastRoundId(null);
+                  setView('home');
+                }}
                 accessibilityLabel="Back to Home"
               >
                 <Ionicons name="home-outline" size={20} color={RCColors.white} />
@@ -210,7 +244,9 @@ function RaccoonCreekApp() {
               <View style={styles.holeChipTop}>
                 <View style={styles.holeChipDot} />
                 <Text style={styles.holeChipTopText}>
-                  Hole {activeRound.currentHole}
+                  {displayedRound.status === 'completed'
+                    ? 'Final'
+                    : `Hole ${displayedRound.currentHole}`}
                 </Text>
               </View>
             </View>
@@ -220,7 +256,7 @@ function RaccoonCreekApp() {
           <View style={styles.roundBody}>
             {roundTab === 'score' && (
               <ScoreHoleScreen
-                round={activeRound}
+                round={displayedRound}
                 evaluation={evaluation}
                 onSelectHole={handleSelectHole}
                 onSetScore={handleSetScore}
@@ -231,7 +267,7 @@ function RaccoonCreekApp() {
             )}
             {roundTab === 'scorecard' && (
               <ScorecardScreen
-                round={activeRound}
+                round={displayedRound}
                 onJumpToHole={(holeNum) => {
                   handleSelectHole(holeNum);
                   setRoundTab('score');
@@ -240,9 +276,15 @@ function RaccoonCreekApp() {
             )}
             {roundTab === 'standings' && (
               <StandingsScreen
-                round={activeRound}
+                round={displayedRound}
                 evaluation={evaluation}
                 onFinishRound={handleFinishRound}
+                onToggleArchive={
+                  displayedRound.status === 'completed'
+                    ? (archived) =>
+                        handleSetPastRoundArchived(displayedRound.id, archived)
+                    : undefined
+                }
               />
             )}
           </View>

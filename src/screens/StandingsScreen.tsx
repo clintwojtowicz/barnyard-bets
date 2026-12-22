@@ -24,12 +24,14 @@ interface StandingsScreenProps {
   round: RoundState;
   evaluation: RoundEvaluation;
   onFinishRound: () => void;
+  onToggleArchive?: (archived: boolean) => void;
 }
 
 export function StandingsScreen({
   round,
   evaluation,
   onFinishRound,
+  onToggleArchive,
 }: StandingsScreenProps) {
   const [expandedGameIds, setExpandedGameIds] = useState<
     Record<string, boolean>
@@ -348,22 +350,44 @@ export function StandingsScreen({
           </View>
         ))}
 
-        {/* Finish Round CTA */}
-        <Pressable
-          testID="finish-round"
-          style={({ pressed }) => [
-            styles.finishBtn,
-            pressed && { opacity: 0.85 },
-          ]}
-          onPress={confirmFinish}
-        >
-          <Ionicons
-            name="checkmark-circle-outline"
-            size={20}
-            color={RCColors.white}
-          />
-          <Text style={styles.finishBtnText}>Finish & Save Round</Text>
-        </Pressable>
+        {/* Finish Round (in-progress) OR Archive/Restore (completed) */}
+        {round.status === 'completed' && onToggleArchive ? (
+          <Pressable
+            testID="toggle-archive-completed"
+            style={({ pressed }) => [
+              styles.archiveCompletedBtn,
+              pressed && { opacity: 0.85 },
+            ]}
+            onPress={() => onToggleArchive(!round.archived)}
+          >
+            <Ionicons
+              name={round.archived ? 'arrow-undo-outline' : 'archive-outline'}
+              size={19}
+              color={RCColors.pine}
+            />
+            <Text style={styles.archiveCompletedText}>
+              {round.archived
+                ? 'Restore Round to Home Screen'
+                : 'Archive Round (Hide from Home)'}
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            testID="finish-round"
+            style={({ pressed }) => [
+              styles.finishBtn,
+              pressed && { opacity: 0.85 },
+            ]}
+            onPress={confirmFinish}
+          >
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={20}
+              color={RCColors.white}
+            />
+            <Text style={styles.finishBtnText}>Finish & Save Round</Text>
+          </Pressable>
+        )}
       </View>
     </ScrollView>
   );
@@ -731,6 +755,23 @@ const styles = StyleSheet.create({
   finishBtnText: {
     color: RCColors.white,
     fontSize: 15,
+    fontWeight: '800',
+  },
+  archiveCompletedBtn: {
+    marginTop: 6,
+    backgroundColor: RCColors.cream,
+    borderRadius: RCRadius.md,
+    borderWidth: 1.5,
+    borderColor: RCColors.pine,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  archiveCompletedText: {
+    color: RCColors.pine,
+    fontSize: 14,
     fontWeight: '800',
   },
 });

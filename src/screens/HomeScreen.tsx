@@ -26,6 +26,7 @@ interface HomeScreenProps {
   onStartNewRound: () => void;
   onResumeRound: () => void;
   onOpenPastRound: (round: RoundState) => void;
+  onArchivePastRound: (roundId: string, archived: boolean) => void;
 }
 
 export function HomeScreen({
@@ -34,8 +35,12 @@ export function HomeScreen({
   onStartNewRound,
   onResumeRound,
   onOpenPastRound,
+  onArchivePastRound,
 }: HomeScreenProps) {
+  const [showArchived, setShowArchived] = React.useState(false);
   const activeEval = activeRound ? evaluateRound(activeRound) : null;
+  const visibleHistory = roundHistory.filter((r) => !r.archived);
+  const archivedHistory = roundHistory.filter((r) => Boolean(r.archived));
 
   return (
     <ScrollView
@@ -199,12 +204,12 @@ export function HomeScreen({
           </View>
         </View>
 
-        {/* Past Rounds */}
-        {roundHistory.length > 0 && (
+        {/* Past Rounds (non-archived) */}
+        {visibleHistory.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionKicker}>CLUBHOUSE ARCHIVE</Text>
             <Text style={styles.sectionTitle}>Recent Rounds</Text>
-            {roundHistory.slice(0, 5).map((past) => {
+            {visibleHistory.slice(0, 10).map((past) => {
               const ev = evaluateRound(past);
               const topWinner = [...past.players].sort(
                 (a, b) =>
@@ -216,35 +221,104 @@ export function HomeScreen({
                 : 0;
 
               return (
-                <Pressable
-                  key={past.id}
-                  style={({ pressed }) => [
-                    styles.historyRow,
-                    pressed && styles.buttonPressed,
-                  ]}
-                  onPress={() => onOpenPastRound(past)}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.historyDate}>{past.dateLabel}</Text>
-                    <Text style={styles.historyPlayers}>
-                      {past.players.map((p) => p.name).join(' • ')}
-                    </Text>
-                  </View>
-                  <View style={styles.historyRight}>
-                    <Text style={styles.historyWinner}>
-                      {topWinner && Math.abs(topNet) > 0
-                        ? `🐓 ${topWinner.name} ${formatMoney(topNet)}`
-                        : `${ev.holesCompletedCount}/18 holes`}
-                    </Text>
+                <View key={past.id} style={styles.historyRow}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.historyMainTap,
+                      pressed && styles.buttonPressed,
+                    ]}
+                    onPress={() => onOpenPastRound(past)}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.historyDate}>{past.dateLabel}</Text>
+                      <Text style={styles.historyPlayers}>
+                        {past.players.map((p) => p.name).join(' • ')}
+                      </Text>
+                    </View>
+                    <View style={styles.historyRight}>
+                      <Text style={styles.historyWinner}>
+                        {topWinner && Math.abs(topNet) > 0
+                          ? `🐓 ${topWinner.name} ${formatMoney(topNet)}`
+                          : `${ev.holesCompletedCount}/18 holes`}
+                      </Text>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={16}
+                        color={RCColors.inkSubtle}
+                      />
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    testID={`archive-round-${past.id}`}
+                    accessibilityLabel={`Archive round from ${past.dateLabel}`}
+                    style={({ pressed }) => [
+                      styles.archiveBtn,
+                      pressed && styles.buttonPressed,
+                    ]}
+                    onPress={() => onArchivePastRound(past.id, true)}
+                  >
                     <Ionicons
-                      name="chevron-forward"
+                      name="archive-outline"
                       size={16}
-                      color={RCColors.inkSubtle}
+                      color={RCColors.inkMuted}
                     />
-                  </View>
-                </Pressable>
+                  </Pressable>
+                </View>
               );
             })}
+          </View>
+        )}
+
+        {/* Subtle Collapsed Archived Rounds Drawer */}
+        {archivedHistory.length > 0 && (
+          <View style={styles.archivedDrawer}>
+            <Pressable
+              testID="toggle-archived-rounds"
+              style={styles.archivedToggleBtn}
+              onPress={() => setShowArchived((v) => !v)}
+            >
+              <Ionicons
+                name="archive-outline"
+                size={15}
+                color={RCColors.inkMuted}
+              />
+              <Text style={styles.archivedToggleText}>
+                {showArchived
+                  ? 'Hide Archived Rounds'
+                  : `Archived Rounds (${archivedHistory.length})`}
+              </Text>
+              <Ionicons
+                name={showArchived ? 'chevron-up' : 'chevron-down'}
+                size={15}
+                color={RCColors.inkMuted}
+              />
+            </Pressable>
+
+            {showArchived && (
+              <View style={styles.archivedList}>
+                {archivedHistory.map((past) => (
+                  <View key={past.id} style={styles.archivedRow}>
+                    <Pressable
+                      style={{ flex: 1 }}
+                      onPress={() => onOpenPastRound(past)}
+                    >
+                      <Text style={styles.archivedDate}>{past.dateLabel}</Text>
+                      <Text style={styles.archivedPlayers}>
+                        {past.players.map((p) => p.name).join(' • ')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      testID={`restore-round-${past.id}`}
+                      style={styles.restoreBtn}
+                      onPress={() => onArchivePastRound(past.id, false)}
+                    >
+                      <Text style={styles.restoreBtnText}>Restore</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         )}
       </View>
@@ -563,13 +637,80 @@ const styles = StyleSheet.create({
   historyRow: {
     backgroundColor: RCColors.cream,
     borderRadius: RCRadius.md,
-    padding: 15,
+    paddingVertical: 12,
+    paddingLeft: 15,
+    paddingRight: 10,
     borderWidth: 1,
     borderColor: RCColors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     ...RCShadow.card,
+  },
+  historyMainTap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  archiveBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: RCRadius.sm,
+    backgroundColor: RCColors.stone,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  archivedDrawer: {
+    gap: 8,
+  },
+  archivedToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: RCRadius.md,
+    backgroundColor: RCColors.stone,
+  },
+  archivedToggleText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: RCColors.inkMuted,
+  },
+  archivedList: {
+    gap: 8,
+  },
+  archivedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: RCColors.cream,
+    borderRadius: RCRadius.md,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: RCColors.border,
+  },
+  archivedDate: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RCColors.inkMuted,
+  },
+  archivedPlayers: {
+    fontSize: 11,
+    color: RCColors.inkSubtle,
+    marginTop: 2,
+  },
+  restoreBtn: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: RCRadius.pill,
+    backgroundColor: RCColors.sageTint,
+  },
+  restoreBtnText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: RCColors.pine,
   },
   historyDate: {
     fontSize: 14,

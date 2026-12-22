@@ -39,13 +39,32 @@ export async function archiveRound(round: RoundState): Promise<RoundState[]> {
   const completed: RoundState = {
     ...round,
     status: 'completed',
+    archived: false,
     updatedAt: new Date().toISOString(),
   };
   const existing = await loadRoundHistory();
-  const next = [completed, ...existing.filter((r) => r.id !== completed.id)].slice(0, 25);
+  const next = [completed, ...existing.filter((r) => r.id !== completed.id)].slice(0, 50);
   try {
     await AsyncStorage.setItem(ROUND_HISTORY_KEY, JSON.stringify(next));
     await AsyncStorage.removeItem(ACTIVE_ROUND_KEY);
+  } catch {
+    // Non-fatal
+  }
+  return next;
+}
+
+export async function setRoundArchived(
+  roundId: string,
+  archived: boolean
+): Promise<RoundState[]> {
+  const existing = await loadRoundHistory();
+  const next = existing.map((r) =>
+    r.id === roundId
+      ? { ...r, archived, updatedAt: new Date().toISOString() }
+      : r
+  );
+  try {
+    await AsyncStorage.setItem(ROUND_HISTORY_KEY, JSON.stringify(next));
   } catch {
     // Non-fatal
   }

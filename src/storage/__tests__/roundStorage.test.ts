@@ -6,6 +6,7 @@ import {
   loadSavedPlayers,
   saveActiveRound,
   savePlayersRoster,
+  setRoundArchived,
 } from '../roundStorage';
 import { makePlayers, makeRound } from '../../test/fixtures';
 
@@ -33,8 +34,16 @@ describe('roundStorage', () => {
     const history = await archiveRound(round);
     expect(history).toHaveLength(1);
     expect(history[0].status).toBe('completed');
+    expect(history[0].archived).toBe(false);
     expect(await loadActiveRound()).toBeNull();
     expect((await loadRoundHistory())[0].id).toBe(round.id);
+
+    const hidden = await setRoundArchived(round.id, true);
+    expect(hidden[0].archived).toBe(true);
+    expect((await loadRoundHistory())[0].archived).toBe(true);
+
+    const restored = await setRoundArchived(round.id, false);
+    expect(restored[0].archived).toBe(false);
   });
 
   it('persists saved players roster', async () => {

@@ -97,4 +97,33 @@ describe('Barnyard Bets App Integration Tests', () => {
     expect(await screen.findByText('Everyone is square ($0 owed).')).toBeTruthy();
     expect(screen.getAllByText('In progress').length).toBeGreaterThan(0);
   });
+
+  it('archives a completed round so it no longer shows under Recent Rounds on Home and allows restoring it', async () => {
+    const { archiveRound } = require('../storage/roundStorage');
+    const { makeGame, makePlayers, makeRound } = require('../test/fixtures');
+    const players = makePlayers(2);
+    const completed = makeRound(players, [makeGame('banker', players)], {
+      scores: { p1: { 1: 4 }, p2: { 1: 5 } },
+    });
+    await archiveRound(completed);
+
+    const screen = await render(<App />);
+    expect(await screen.findByText('Recent Rounds')).toBeTruthy();
+
+    // Archive it from the Home screen
+    await fireEvent.press(screen.getByTestId(`archive-round-${completed.id}`));
+
+    await waitFor(() => {
+      expect(screen.queryByText('Recent Rounds')).toBeNull();
+      expect(screen.getByText('Archived Rounds (1)')).toBeTruthy();
+    });
+
+    // Expand Archived Rounds drawer and restore it
+    await fireEvent.press(screen.getByTestId('toggle-archived-rounds'));
+    await fireEvent.press(screen.getByTestId(`restore-round-${completed.id}`));
+
+    await waitFor(() => {
+      expect(screen.getByText('Recent Rounds')).toBeTruthy();
+    });
+  });
 });
