@@ -1,7 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { RCColors, RCRadius, RCShadow } from '../theme/raccoonCreek';
+
+const ROOSTER_CREST = require('../../assets/icon.png');
 
 interface RaccoonCrestProps {
   compact?: boolean;
@@ -14,9 +16,7 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
   if (compact) {
     return (
       <View style={styles.compactContainer}>
-        <View style={styles.compactBadge}>
-          <Text style={styles.compactEmoji}>🐓</Text>
-        </View>
+        <Image source={ROOSTER_CREST} style={styles.compactLogo} />
         <View>
           <Text style={styles.compactTitle}>BARNYARD BETS</Text>
           <Text style={styles.compactSub}>The Roosters • Raccoon Creek</Text>
@@ -29,11 +29,7 @@ export function RaccoonCrest({ compact = false }: RaccoonCrestProps) {
     <View style={styles.heroBanner}>
       <View style={styles.heroAccentBar} />
       <View style={styles.heroTopRow}>
-        <View style={styles.emblemOuter}>
-          <View style={styles.emblemCircle}>
-            <Text style={styles.heroEmoji}>🐓</Text>
-          </View>
-        </View>
+        <Image source={ROOSTER_CREST} style={styles.heroLogo} />
         <View style={styles.heroTextCol}>
           <View style={styles.kickerRow}>
             <View style={styles.kickerDot} />
@@ -85,26 +81,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  emblemOuter: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: 'rgba(217, 45, 58, 0.16)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroLogo: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: 'rgba(217, 45, 58, 0.55)',
+    borderColor: 'rgba(226, 168, 30, 0.5)',
   },
-  emblemCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 15,
-    backgroundColor: RCColors.pineDark,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroEmoji: {
-    fontSize: 28,
+  compactLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(226, 168, 30, 0.45)',
   },
   heroTextCol: {
     flex: 1,
