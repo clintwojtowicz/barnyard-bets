@@ -10,7 +10,8 @@
       "policy": "appVersion"
     },
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/fa601f2a-66be-48c4-b4a7-db9e541cd8cf"
     },
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -32,6 +33,12 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fa601f2a-66be-48c4-b4a7-db9e541cd8cf"
+      }
+    },
+    "owner": "clintwojtowicz"
   }
 }
