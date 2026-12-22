@@ -35,11 +35,14 @@ export async function loadRoundHistory(): Promise<RoundState[]> {
   }
 }
 
-export async function archiveRound(round: RoundState): Promise<RoundState[]> {
+export async function archiveRound(
+  round: RoundState,
+  hideFromHome = false
+): Promise<RoundState[]> {
   const completed: RoundState = {
     ...round,
     status: 'completed',
-    archived: false,
+    archived: hideFromHome,
     updatedAt: new Date().toISOString(),
   };
   const existing = await loadRoundHistory();

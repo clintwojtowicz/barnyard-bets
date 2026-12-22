@@ -161,9 +161,9 @@ function RaccoonCreekApp() {
     });
   };
 
-  const handleFinishRound = async () => {
+  const handleFinishRound = async (hideFromHome = false) => {
     if (!activeRound) return;
-    const nextHistory = await archiveRound(activeRound);
+    const nextHistory = await archiveRound(activeRound, hideFromHome);
     setRoundHistory(nextHistory);
     setActiveRound(null);
     setViewingPastRoundId(null);
@@ -211,6 +211,9 @@ function RaccoonCreekApp() {
             setViewingPastRoundId(null);
             setRoundTab('score');
             setView('round');
+          }}
+          onArchiveActiveRound={() => {
+            void handleFinishRound(true);
           }}
           onOpenPastRound={handleOpenPastRound}
           onArchivePastRound={handleSetPastRoundArchived}

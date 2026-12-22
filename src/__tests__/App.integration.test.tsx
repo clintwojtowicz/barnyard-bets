@@ -126,4 +126,30 @@ describe('Barnyard Bets App Integration Tests', () => {
       expect(screen.getByText('Recent Rounds')).toBeTruthy();
     });
   });
+
+  it('archives an active 18/18 round directly from the Home screen card', async () => {
+    const { saveActiveRound } = require('../storage/roundStorage');
+    const {
+      fillScores,
+      makeGame,
+      makePlayers,
+      makeRound,
+    } = require('../test/fixtures');
+    const players = makePlayers(2);
+    const fullRound = makeRound(players, [makeGame('banker', players)], {
+      scores: fillScores(players, () => 4),
+    });
+    await saveActiveRound(fullRound);
+
+    const screen = await render(<App />);
+    expect(await screen.findByText('ROUND COMPLETE')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('archive-active-round'));
+    await fireEvent.press(screen.getByTestId('confirm-archive-active-round'));
+
+    await waitFor(() => {
+      expect(screen.queryByText('ROUND COMPLETE')).toBeNull();
+      expect(screen.getByText('Archived Rounds (1)')).toBeTruthy();
+    });
+  });
 });

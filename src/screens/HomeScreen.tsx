@@ -25,6 +25,7 @@ interface HomeScreenProps {
   roundHistory: RoundState[];
   onStartNewRound: () => void;
   onResumeRound: () => void;
+  onArchiveActiveRound: () => void;
   onOpenPastRound: (round: RoundState) => void;
   onArchivePastRound: (roundId: string, archived: boolean) => void;
 }
@@ -34,10 +35,12 @@ export function HomeScreen({
   roundHistory,
   onStartNewRound,
   onResumeRound,
+  onArchiveActiveRound,
   onOpenPastRound,
   onArchivePastRound,
 }: HomeScreenProps) {
   const [showArchived, setShowArchived] = React.useState(false);
+  const [confirmArchiveActive, setConfirmArchiveActive] = React.useState(false);
   const activeEval = activeRound ? evaluateRound(activeRound) : null;
   const visibleHistory = roundHistory.filter((r) => !r.archived);
   const archivedHistory = roundHistory.filter((r) => Boolean(r.archived));
@@ -51,20 +54,45 @@ export function HomeScreen({
       <View style={styles.content}>
         <RaccoonCrest />
 
-        {/* Active Round Resume Card */}
+        {/* Active Round Card */}
         {activeRound && activeEval && (
           <View style={styles.activeCard}>
             <View style={styles.activeHeader}>
-              <View style={styles.liveBadge}>
-                <View style={styles.liveDot} />
-                <Text style={styles.liveBadgeText}>ON THE COURSE</Text>
+              <View
+                style={[
+                  styles.liveBadge,
+                  activeEval.holesCompletedCount === 18 &&
+                    styles.completeBadge,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.liveDot,
+                    activeEval.holesCompletedCount === 18 && {
+                      backgroundColor: RCColors.moneyPositive,
+                    },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.liveBadgeText,
+                    activeEval.holesCompletedCount === 18 && {
+                      color: RCColors.moneyPositive,
+                    },
+                  ]}
+                >
+                  {activeEval.holesCompletedCount === 18
+                    ? 'ROUND COMPLETE'
+                    : 'ON THE COURSE'}
+                </Text>
               </View>
               <Text style={styles.activeDate}>{activeRound.dateLabel}</Text>
             </View>
 
             <Text style={styles.activeTitle}>
-              Hole {activeRound.currentHole} • {activeEval.holesCompletedCount}
-              /18 Scored
+              {activeEval.holesCompletedCount === 18
+                ? '18/18 Holes Scored'
+                : `Hole ${activeRound.currentHole} • ${activeEval.holesCompletedCount}/18 Scored`}
             </Text>
             <Text style={styles.activeMeta}>
               {activeRound.players.map((p) => p.name).join(' • ')}
@@ -85,17 +113,70 @@ export function HomeScreen({
                 })}
             </View>
 
-            <Pressable
-              testID="resume-round"
-              style={({ pressed }) => [
-                styles.resumeButton,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={onResumeRound}
-            >
-              <Ionicons name="play" size={17} color={RCColors.white} />
-              <Text style={styles.resumeButtonText}>Continue Round</Text>
-            </Pressable>
+            {confirmArchiveActive ? (
+              <View style={styles.confirmArchiveBox}>
+                <Text style={styles.confirmArchiveText}>
+                  Archive this round and remove it from the Home screen?
+                </Text>
+                <View style={styles.confirmArchiveBtns}>
+                  <Pressable
+                    style={styles.confirmCancelBtn}
+                    onPress={() => setConfirmArchiveActive(false)}
+                  >
+                    <Text style={styles.confirmCancelText}>Cancel</Text>
+                  </Pressable>
+                  <Pressable
+                    testID="confirm-archive-active-round"
+                    style={styles.confirmAcceptBtn}
+                    onPress={() => {
+                      setConfirmArchiveActive(false);
+                      onArchiveActiveRound();
+                    }}
+                  >
+                    <Ionicons
+                      name="archive-outline"
+                      size={15}
+                      color={RCColors.white}
+                    />
+                    <Text style={styles.confirmAcceptText}>Yes, Archive</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.activeActionsRow}>
+                <Pressable
+                  testID="resume-round"
+                  style={({ pressed }) => [
+                    styles.resumeButton,
+                    pressed && styles.buttonPressed,
+                  ]}
+                  onPress={onResumeRound}
+                >
+                  <Ionicons name="play" size={16} color={RCColors.white} />
+                  <Text style={styles.resumeButtonText}>
+                    {activeEval.holesCompletedCount === 18
+                      ? 'Open Round'
+                      : 'Continue Round'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  testID="archive-active-round"
+                  style={({ pressed }) => [
+                    styles.archiveActiveBtn,
+                    pressed && styles.buttonPressed,
+                  ]}
+                  onPress={() => setConfirmArchiveActive(true)}
+                >
+                  <Ionicons
+                    name="archive-outline"
+                    size={16}
+                    color={RCColors.pine}
+                  />
+                  <Text style={styles.archiveActiveBtnText}>Archive</Text>
+                </Pressable>
+              </View>
+            )}
           </View>
         )}
 
@@ -410,10 +491,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: RCColors.pine,
   },
+  completeBadge: {
+    backgroundColor: RCColors.moneyPositiveBg,
+  },
+  activeActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
   resumeButton: {
+    flex: 1.5,
     backgroundColor: RCColors.pine,
     borderRadius: RCRadius.md,
-    paddingVertical: 14,
+    paddingVertical: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -423,6 +512,69 @@ const styles = StyleSheet.create({
     color: RCColors.white,
     fontSize: 15,
     fontWeight: '800',
+  },
+  archiveActiveBtn: {
+    flex: 1,
+    backgroundColor: RCColors.parchment,
+    borderRadius: RCRadius.md,
+    borderWidth: 1.5,
+    borderColor: RCColors.border,
+    paddingVertical: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  archiveActiveBtnText: {
+    color: RCColors.pine,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  confirmArchiveBox: {
+    backgroundColor: RCColors.parchment,
+    borderRadius: RCRadius.md,
+    padding: 12,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: RCColors.border,
+  },
+  confirmArchiveText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RCColors.ink,
+  },
+  confirmArchiveBtns: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  confirmCancelBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: RCRadius.sm,
+    backgroundColor: RCColors.cream,
+    borderWidth: 1,
+    borderColor: RCColors.border,
+    alignItems: 'center',
+  },
+  confirmCancelText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RCColors.inkMuted,
+  },
+  confirmAcceptBtn: {
+    flex: 1.3,
+    paddingVertical: 10,
+    borderRadius: RCRadius.sm,
+    backgroundColor: RCColors.roosterRed,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  confirmAcceptText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: RCColors.white,
   },
   newRoundCard: {
     backgroundColor: RCColors.cream,

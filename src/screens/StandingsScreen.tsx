@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,7 +22,7 @@ import { HoleGameResult, RoundEvaluation, RoundState } from '../types/golf';
 interface StandingsScreenProps {
   round: RoundState;
   evaluation: RoundEvaluation;
-  onFinishRound: () => void;
+  onFinishRound: (hideFromHome?: boolean) => void;
   onToggleArchive?: (archived: boolean) => void;
 }
 
@@ -37,6 +36,7 @@ export function StandingsScreen({
     Record<string, boolean>
   >({});
   const [showCombinedAudit, setShowCombinedAudit] = useState(false);
+  const [confirmingFinish, setConfirmingFinish] = useState(false);
 
   const toggleExpand = (gameId: string) =>
     setExpandedGameIds((prev) => ({ ...prev, [gameId]: !prev[gameId] }));
@@ -88,17 +88,6 @@ export function StandingsScreen({
     sortedPlayers.length > 0
       ? evaluation.totalNetByPlayer[sortedPlayers[0].id] ?? 0
       : 0;
-
-  const confirmFinish = () => {
-    Alert.alert(
-      'Finish & Save Round?',
-      'This will save your Roosters round at Raccoon Creek and final ledger to Round History.',
-      [
-        { text: 'Keep Playing', style: 'cancel' },
-        { text: 'Finish Round', style: 'default', onPress: onFinishRound },
-      ]
-    );
-  };
 
   return (
     <ScrollView
@@ -371,6 +360,53 @@ export function StandingsScreen({
                 : 'Archive Round (Hide from Home)'}
             </Text>
           </Pressable>
+        ) : confirmingFinish ? (
+          <View style={styles.finishConfirmCard}>
+            <Text style={styles.finishConfirmTitle}>
+              Finish this round?
+            </Text>
+            <Text style={styles.finishConfirmSub}>
+              Save to Recent Rounds on Home, or archive it right away so the
+              Home screen stays clear.
+            </Text>
+            <View style={styles.finishConfirmRow}>
+              <Pressable
+                testID="finish-save-recent"
+                style={styles.finishOptionPrimary}
+                onPress={() => {
+                  setConfirmingFinish(false);
+                  onFinishRound(false);
+                }}
+              >
+                <Text style={styles.finishOptionPrimaryText}>
+                  Save to Recent
+                </Text>
+              </Pressable>
+              <Pressable
+                testID="finish-and-archive"
+                style={styles.finishOptionArchive}
+                onPress={() => {
+                  setConfirmingFinish(false);
+                  onFinishRound(true);
+                }}
+              >
+                <Ionicons
+                  name="archive-outline"
+                  size={15}
+                  color={RCColors.white}
+                />
+                <Text style={styles.finishOptionArchiveText}>
+                  Finish & Archive
+                </Text>
+              </Pressable>
+            </View>
+            <Pressable
+              style={styles.finishCancelLink}
+              onPress={() => setConfirmingFinish(false)}
+            >
+              <Text style={styles.finishCancelLinkText}>Keep Playing</Text>
+            </Pressable>
+          </View>
         ) : (
           <Pressable
             testID="finish-round"
@@ -378,14 +414,14 @@ export function StandingsScreen({
               styles.finishBtn,
               pressed && { opacity: 0.85 },
             ]}
-            onPress={confirmFinish}
+            onPress={() => setConfirmingFinish(true)}
           >
             <Ionicons
               name="checkmark-circle-outline"
               size={20}
               color={RCColors.white}
             />
-            <Text style={styles.finishBtnText}>Finish & Save Round</Text>
+            <Text style={styles.finishBtnText}>Finish / Archive Round</Text>
           </Pressable>
         )}
       </View>
@@ -773,5 +809,66 @@ const styles = StyleSheet.create({
     color: RCColors.pine,
     fontSize: 14,
     fontWeight: '800',
+  },
+  finishConfirmCard: {
+    marginTop: 6,
+    backgroundColor: RCColors.cream,
+    borderRadius: RCRadius.lg,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: RCColors.pine,
+    gap: 10,
+    ...RCShadow.card,
+  },
+  finishConfirmTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: RCColors.ink,
+  },
+  finishConfirmSub: {
+    fontSize: 12,
+    color: RCColors.inkMuted,
+    lineHeight: 17,
+  },
+  finishConfirmRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  finishOptionPrimary: {
+    flex: 1,
+    backgroundColor: RCColors.pine,
+    borderRadius: RCRadius.md,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  finishOptionPrimaryText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: RCColors.white,
+  },
+  finishOptionArchive: {
+    flex: 1.1,
+    backgroundColor: RCColors.roosterRed,
+    borderRadius: RCRadius.md,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  finishOptionArchiveText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: RCColors.white,
+  },
+  finishCancelLink: {
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  finishCancelLinkText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: RCColors.inkMuted,
   },
 });
